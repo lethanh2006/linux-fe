@@ -76,6 +76,10 @@ for (const file of reviewFiles) {
   validateMarkdown(readFileSync(path.join(reviewDir, file), "utf8"), where);
 }
 
+// Trang Ôn tập: trả lời các câu hỏi trong note.
+const onTap = path.join(root, "content/on-tap.md");
+if (existsSync(onTap)) validateMarkdown(readFileSync(onTap, "utf8"), "content/on-tap.md");
+
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
