@@ -95,6 +95,51 @@ Vì vậy chỉ cần thả file vào `conf.d` là Nginx tự đọc, **không p
 
 Đặt file ở chỗ khác thì sao: xem câu 14.
 
+### Xem Nginx đang thật sự đọc file nào: `sudo nginx -T`
+
+`grep` tìm chữ trong một file bạn chỉ ra; nó không biết Nginx có đọc file đó không. Muốn biết Nginx **đang nạp** file nào, dùng lệnh của chính Nginx: `nginx -T` (chữ T hoa, khác `-t` ở câu 4).
+
+| Phần | Ý nghĩa |
+|---|---|
+| `nginx` | Chương trình Nginx |
+| `-T` | Kiểm tra cấu hình như `-t`, rồi **in toàn bộ nội dung** mọi file đã được `include`, mỗi file có dòng đầu `# configuration file <đường dẫn>:` |
+
+Thử ba trường hợp thật:
+
+```bash
+sudo nginx -T | grep -B2 "listen 127.0.0.1:8081"
+```
+
+```text
+# configuration file /etc/nginx/conf.d/nginx-demo.conf:
+server {
+    listen 127.0.0.1:8081;
+```
+
+Thấy dòng `# configuration file ...conf.d/nginx-demo.conf:` nghĩa là Nginx đang đọc đúng file đó.
+
+Đổi tên file thành đuôi `.txt` rồi thử lại:
+
+```bash
+sudo mv /etc/nginx/conf.d/nginx-demo.conf /etc/nginx/conf.d/nginx-demo.txt
+sudo nginx -s reload
+sudo nginx -T | grep -c "listen 127.0.0.1:8081"
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8081/
+```
+
+```text
+0
+000
+```
+
+`nginx -T` không còn in dòng đó nữa: file `.txt` bị `include /etc/nginx/conf.d/*.conf;` bỏ qua, nên Nginx coi như chưa từng có file này. Đổi lại đuôi `.conf` và reload thì `nginx -T` thấy lại ngay, `curl` trả `200`.
+
+| Muốn biết | Lệnh |
+|---|---|
+| Cấu hình có đúng cú pháp không | `sudo nginx -t` |
+| Cấu hình thật sự đang nạp là gì, nằm ở file nào | `sudo nginx -T` |
+| Một dòng cụ thể nằm ở file nào | `sudo nginx -T \| grep -B2 "dòng cần tìm"` (dòng `# configuration file ...` phía trên chính là câu trả lời) |
+
 ## 4. `sudo nginx -t`
 
 Kiểm tra cấu hình **trước khi** nạp vào Nginx đang chạy.
