@@ -6,10 +6,19 @@ import { CopyButton } from "./copy-button";
  *   dòng nối tiếp (dòng trước kết thúc bằng \) và nội dung heredoc không có dấu nhắc.
  * - ```text: kết quả in ra màn hình, không có dấu nhắc.
  * - ```minhhoa: hình vẽ bằng chữ để giải thích (chia phần câu lệnh, đánh dấu dòng khớp), không có dấu nhắc.
+ * - ```nho: khung "Cần nhớ" nền sáng, vài dòng ngắn dạng "lệnh → làm gì" để ôn nhanh.
  * - Ngôn ngữ khác (ini, yaml, ...): nội dung file.
  */
 export function CodeBlock({ code, lang }: { code: string; lang: string }) {
   const text = code.replace(/\n$/, "");
+  if (lang === "nho") {
+    return (
+      <aside className="remember-box" aria-label="Cần nhớ">
+        <p>Cần nhớ</p>
+        <pre>{text}</pre>
+      </aside>
+    );
+  }
   const isShell = lang === "bash" || lang === "sh" || lang === "shell";
   const isOutput = lang === "text" || lang === "minhhoa";
   const label = isShell ? "Lệnh" : lang === "text" ? "Kết quả" : lang === "minhhoa" ? "Minh hoạ" : `File · ${lang}`;

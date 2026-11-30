@@ -22,6 +22,10 @@ hocvien@ubuntu:~$
 └─ tên tài khoản, giống kết quả của whoami
 ```
 
+```nho
+whoami   → tôi đang dùng tài khoản nào?
+```
+
 ## 2. `echo $SHELL`
 
 In shell đăng nhập của bạn.
@@ -66,6 +70,11 @@ echo $HOME
 /home/hocvien
 ```
 
+```nho
+echo     → in ra màn hình
+$TÊN     → lấy giá trị của biến TÊN
+```
+
 ## 3. `uname -r`
 
 In phiên bản kernel (nhân) đang chạy.
@@ -93,6 +102,10 @@ Linux
 
 `uname -a` in mọi thông tin cùng lúc: tên kernel, tên máy, phiên bản… ([Bài 25](/bai/thong-tin-he-thong)).
 
+```nho
+uname -r → kernel đang chạy là phiên bản nào?
+```
+
 ## 4. `head -2 /etc/os-release`
 
 In 2 dòng đầu của file ghi tên và phiên bản Ubuntu.
@@ -115,6 +128,11 @@ NAME="Ubuntu"
 **Đổi con số:** `head -5` lấy 5 dòng đầu. Không ghi số thì `head` lấy 10 dòng. Muốn xem cả file thì dùng `cat /etc/os-release`.
 
 **`head` và `tail`:** `head` lấy các dòng **đầu** file, `tail` lấy các dòng **cuối** ([Bài 12](/bai/xem-noi-dung-file)).
+
+```nho
+head -N file → N dòng đầu
+tail -N file → N dòng cuối
+```
 
 ## 5. `ls -a ~`
 
@@ -145,6 +163,11 @@ Liệt kê mọi thứ trong thư mục nhà, kể cả file ẩn.
 | `.bash_logout`, `.bashrc`, `.profile` | File cấu hình riêng của bạn. Tên bắt đầu bằng `.` nên là file ẩn |
 
 **Bỏ `-a`** (`ls ~`) thì tài khoản mới tạo không thấy gì, vì thư mục nhà chỉ có file ẩn. Máy có giao diện thì thư mục nhà có sẵn các thư mục như `Desktop`, `Documents`, `Downloads`, và `ls -a ~` hiện thêm nhiều file ẩn khác.
+
+```nho
+ls -a → hiện cả file ẩn (tên bắt đầu bằng dấu chấm)
+~     → thư mục nhà của tôi
+```
 
 ## 6. `ls -ld /etc /dev/null /bin`
 
@@ -181,6 +204,11 @@ Các cột còn lại (quyền, chủ, nhóm, kích thước, ngày sửa) học
 
 **Bỏ `-d`** thì `ls -l /etc` liệt kê từng file **bên trong** `/etc` (rất nhiều dòng), thay vì một dòng cho chính `/etc`.
 
+```nho
+ls -ld → một dòng cho chính thư mục, không vào bên trong
+ký tự đầu dòng → d thư mục, - file, l link, c thiết bị
+```
+
 ## 7. `cd /var/log`
 
 Đi vào thư mục chứa nhật ký (log) của hệ thống. Lệnh không in gì; dấu nhắc đổi thành `hocvien@ubuntu:/var/log$`.
@@ -196,6 +224,10 @@ Các cột còn lại (quyền, chủ, nhóm, kích thước, ngày sửa) học
 |---|---|---|---|
 | Tuyệt đối | `/` | `/var/log` | Từ thư mục gốc, đứng ở đâu gõ cũng đúng |
 | Tương đối | Tên thư mục, `.` hoặc `..` | `log` (khi đang ở `/var`) | Từ thư mục đang đứng |
+
+```nho
+/var/log → đường dẫn tuyệt đối: bắt đầu bằng /, đứng đâu gõ cũng đúng
+```
 
 ## 8. `pwd`
 
@@ -213,6 +245,10 @@ In thư mục đang đứng.
 
 Nên gõ `pwd` để chắc mình đang ở đâu trước khi chạy các lệnh như `rm`.
 
+```nho
+pwd → tôi đang đứng ở đâu?
+```
+
 ## 9. `cd ..`
 
 Lên thư mục cha: từ `/var/log` lên `/var`. Lệnh không in gì.
@@ -229,6 +265,10 @@ Lên thư mục cha: từ `/var/log` lên `/var`. Lệnh không in gì.
 ```
 
 **Lên hai cấp:** `cd ../..` đi từ `/var/log` lên thẳng `/` ([Bài 9](/bai/pwd-va-cd)).
+
+```nho
+..  → thư mục cha, lên một cấp
+```
 
 ## 10. `pwd`
 
@@ -261,6 +301,10 @@ Quay lại thư mục vừa đứng trước đó, giống nút Back.
 
 `cd -` chỉ nhớ một bước: gõ `cd -` thêm lần nữa thì lại về `/var`. Tiện khi phải đi qua đi lại giữa hai thư mục.
 
+```nho
+cd - → quay lại thư mục vừa đứng
+```
+
 ## 12. `cd ~`
 
 Về thư mục nhà. Lệnh không in gì.
@@ -271,6 +315,10 @@ Về thư mục nhà. Lệnh không in gì.
 | `~` | Thư mục nhà của bạn | [Bài 9](/bai/pwd-va-cd) |
 
 **Ba cách về nhà cho cùng kết quả:** `cd ~`, `cd` (không kèm gì), `cd $HOME`.
+
+```nho
+cd ~, cd → về thư mục nhà
+```
 
 ## 13. `pwd`
 
@@ -309,3 +357,11 @@ In thư mục đang đứng.
 | `.` | Thư mục đang đứng |
 | `..` | Thư mục cha |
 | `-` sau `cd` | Thư mục vừa đứng trước đó |
+
+## Học kỹ hay biết qua
+
+| Mức | Lệnh | Vì sao |
+|---|---|---|
+| Học kỹ, dùng hằng ngày | `cd`, `pwd`, `ls -a`, `ls -l`, các ký hiệu `/`, `~`, `.`, `..` | Lệnh nào cũng cần đường dẫn, và việc đầu tiên khi vào máy là biết mình đang ở đâu, trong thư mục có gì |
+| Học kỹ | `echo $TÊN_BIẾN` | Biến xuất hiện khắp nơi: `$HOME`, `$PATH`, và trong mọi script |
+| Biết là đủ | `whoami`, `uname -r`, `head /etc/os-release`, `cd -` | Thỉnh thoảng mới cần: hỏi máy đang chạy bản gì, mình là ai |

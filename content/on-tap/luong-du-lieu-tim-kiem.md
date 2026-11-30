@@ -84,6 +84,10 @@ bye
 
 Muốn ghi thêm vào cuối file mà giữ nội dung cũ thì dùng `>>` ([Bài 13](/bai/chuyen-huong-va-pipe)).
 
+```nho
+printf '...\n...\n' > file → tạo nhanh file nhiều dòng
+```
+
 ## 4. `grep -n ERROR app.log`
 
 Tìm dòng có chữ `ERROR` trong `app.log`, in kèm số thứ tự dòng.
@@ -128,6 +132,11 @@ ERROR api timeout
 ```
 
 **Lưu ý:** `grep error app.log` (chữ thường) không in gì, vì file không có chữ `error` viết thường.
+
+```nho
+grep mẫu file → in các dòng có chứa mẫu
+-n            → kèm số dòng
+```
 
 ## 5. `grep -ic info app.log`
 
@@ -177,6 +186,11 @@ echo "info info info" | grep -c info
 1
 ```
 
+```nho
+-i → không phân biệt hoa thường
+-c → chỉ đếm số DÒNG khớp
+```
+
 ## 6. `grep -v INFO app.log`
 
 In các dòng **không** có chữ `INFO`.
@@ -214,6 +228,10 @@ ERROR api timeout
 ```
 
 `-v` hay dùng để bỏ dòng thừa, ví dụ bỏ các dòng ghi chú bắt đầu bằng `#` trong file cấu hình: `grep -v "^#" /etc/resolv.conf` ở chặng 7 ([Bài 33](/bai/cau-hinh-mang)).
+
+```nho
+-v → lấy các dòng KHÔNG khớp
+```
 
 ## 7. `cat app.log | wc -l`
 
@@ -263,6 +281,11 @@ wc -l app.log
 
 Khối lệnh dùng `cat ... |` để tập đường ống. Đường ống nối được nhiều lệnh liền nhau, ví dụ `cut ... | head -3` ở chặng 4.
 
+```nho
+A | B → kết quả của A đi vào B
+wc -l → đếm số dòng
+```
+
 ## 8. `ls /khongco 2> loi.txt`
 
 Cố tình liệt kê một thư mục không có, và cất thông báo lỗi vào file.
@@ -308,6 +331,11 @@ ls /khongco > ra.txt
 
 ```text
 ls: cannot access '/khongco': No such file or directory
+```
+
+```nho
+>  → cất kết quả (đường 1) vào file
+2> → cất thông báo lỗi (đường 2) vào file
 ```
 
 ## 9. `cat loi.txt`
@@ -379,6 +407,13 @@ Cả hai đều khớp, và `-o` in riêng từng số trên một dòng.
 | `\s?` | Chỉ ra `+84912345678` | Mẫu không còn cho phép dấu cách sau `+84` |
 | `-E` | Không in gì | Thiếu `-E`, `grep` đọc mẫu theo kiểu cơ bản: `?` và `{9}` bị coi là ký tự thường, câu không có chúng |
 
+```nho
+-o        → chỉ in phần khớp
+-E        → regex mở rộng
+\s?       → có hoặc không có dấu cách
+[0-9]{9}  → đúng 9 chữ số
+```
+
 ## 11. `find ~/thuchanh -maxdepth 2 -name "*.log"`
 
 Tìm các file có đuôi `.log` trong thư mục `~/thuchanh`.
@@ -423,6 +458,11 @@ find: paths must precede expression: `b.log'
 find: possible unquoted pattern after predicate `-name'?
 ```
 
+```nho
+find nơi -name "mẫu" → tìm FILE theo tên (mẫu để trong nháy)
+-maxdepth N         → sâu tối đa N cấp
+```
+
 ## 12. `which ls`
 
 Cho biết gõ `ls` thì file nào được chạy.
@@ -451,6 +491,11 @@ echo $PATH
 Máy của bạn có thể có thêm vài thư mục. File `ls` nằm trong `/usr/bin`, nên `which ls` in `/usr/bin/ls`.
 
 **Lưu ý:** `which cd` không in gì, vì `cd` là lệnh có sẵn trong shell (builtin), không phải một file nằm trong `PATH` ([Bài 7](/bai/terminal-va-cu-phap)).
+
+```nho
+which → gõ lệnh này thì chương trình nào chạy?
+$PATH → shell tìm chương trình trong những thư mục nào?
+```
 
 ## 13. `whereis -b grep`
 
@@ -487,6 +532,10 @@ grep: /usr/bin/grep /usr/share/man/man1/grep.1.gz /usr/share/info/grep.info.gz
 | `which ls` | Gõ `ls` thì file nào được chạy? Chỉ tìm trong `PATH` |
 | `whereis grep` | Các file của chương trình `grep` nằm đâu: file chạy, trang man, mã nguồn? |
 
+```nho
+whereis → chương trình và trang hướng dẫn của nó nằm ở đâu?
+```
+
 ## Tóm tắt chặng
 
 | Lệnh | Làm gì |
@@ -519,3 +568,11 @@ grep: /usr/bin/grep /usr/share/man/man1/grep.1.gz /usr/share/info/grep.info.gz
 | `>` | Kết quả (đường 1) vào file |
 | `2>` | Thông báo lỗi (đường 2) vào file |
 | `\|` | Kết quả của lệnh trước vào lệnh sau |
+
+## Học kỹ hay biết qua
+
+| Mức | Lệnh | Vì sao |
+|---|---|---|
+| Học kỹ, dùng rất nhiều | `grep` (`-n`, `-i`, `-c`, `-v`), `\|`, `>`, `2>`, `find` | Tìm chữ trong log, tìm file, nối lệnh với nhau, cất kết quả và lỗi: làm việc với máy chủ ngày nào cũng cần |
+| Biết đọc là đủ | Regex như `\+84\s?[0-9]{9}` | Cần đọc hiểu được mẫu đơn giản; mẫu dài thì tra lại [Bài 15](/bai/bieu-thuc-chinh-quy) khi cần |
+| Biết là đủ, đừng học sâu | `which`, `whereis` | Chỉ cần nhớ mỗi lệnh trả lời câu hỏi gì (khung Cần nhớ ở lệnh 12, 13) |

@@ -52,6 +52,10 @@ seq 1 5
 
 **Kiểm tra file vừa tạo:** `head -3 du-an/so.txt` in `1`, `2`, `3`; `wc -l du-an/so.txt` in `1000 du-an/so.txt` ([Bài 12](/bai/xem-noi-dung-file)).
 
+```nho
+seq 1 N → in các số từ 1 tới N
+```
+
 ## 4. `tar -czvf du-an.tar.gz du-an`
 
 Gom thư mục `du-an` thành một file và nén lại.
@@ -95,6 +99,11 @@ tar: du-an.tar.gz: Cannot stat: No such file or directory
 tar: Exiting with failure status due to previous errors
 ```
 
+```nho
+tar -czvf gói.tar.gz thư-mục → gom và nén
+f luôn đứng cuối cụm, ngay trước tên gói
+```
+
 ## 5. `tar -tzvf du-an.tar.gz`
 
 Xem trong gói có gì mà không giải nén.
@@ -124,6 +133,10 @@ drwxr-xr-x hocvien/hocvien   0 2026-11-30 21:15 du-an/
 ```
 
 `-t` luôn nên chạy trước khi giải nén một gói lạ, để biết nó sẽ bung ra những gì, vào đâu.
+
+```nho
+tar -tzvf gói.tar.gz → xem trong gói có gì, không bung
+```
 
 ## 6. `mkdir khoi-phuc`
 
@@ -172,6 +185,11 @@ tar: khongco: Cannot open: No such file or directory
 tar: Error is not recoverable: exiting now
 ```
 
+```nho
+tar -xzvf gói.tar.gz -C nơi → bung vào thư mục khác (phải có sẵn)
+c tạo, t xem, x bung
+```
+
 ## 8. `ls khoi-phuc/du-an`
 
 Kiểm tra file đã bung ra.
@@ -188,6 +206,10 @@ so.txt
 ```
 
 Gói chứa cả thư mục `du-an/`, nên bung ra được `khoi-phuc/du-an/so.txt`, không phải `khoi-phuc/so.txt`.
+
+```nho
+gói chứa cả thư mục → bung ra vẫn có thư mục đó
+```
 
 ## 9. `gzip -c du-an/so.txt > so.txt.gz`
 
@@ -212,6 +234,11 @@ Nén riêng file `so.txt` thành `so.txt.gz`, vẫn giữ file gốc. Lệnh kh�
 gzip -c du-an/so.txt ──(dữ liệu đã nén)──> > ──> so.txt.gz
 ```
 
+```nho
+gzip file             → nén, file gốc mất
+gzip -c file > file.gz → nén, giữ file gốc
+```
+
 ## 10. `ls -lh du-an/so.txt so.txt.gz`
 
 So kích thước file gốc và file nén.
@@ -233,6 +260,10 @@ So kích thước file gốc và file nén.
 ```
 
 File nén `1.9K` nhỏ hơn một nửa file gốc `3.9K`. Chữ số lặp lại nhiều nên nén được nhiều. Bỏ `-h` thì cột này là số byte, ví dụ `3893`.
+
+```nho
+ls -lh → xem kích thước dễ đọc (K, M, G)
+```
 
 ## 11. `cut -d : -f 1,7 /etc/passwd | head -3`
 
@@ -275,6 +306,10 @@ root : x : 0 : 0 : root : /root : /bin/bash
 /etc/passwd ──> cut -d : -f 1,7 ──(mọi dòng, mỗi dòng 2 cột)──> | ──> head -3 ──> 3 dòng đầu
 ```
 
+```nho
+cut -d : -f 1,7 file → lấy cột 1 và 7, cột ngăn bằng dấu :
+```
+
 ## 12. `printf 'An\tCNTT1\nBinh\tKTPM2\n' | cut -f 2`
 
 Tạo hai dòng có hai cột ngăn bởi Tab, rồi lấy cột 2.
@@ -312,6 +347,10 @@ Binh [Tab]  KTPM2
 
 **Không có `-d`** thì `cut` coi Tab là chỗ ngăn cột, nên lệnh này không cần `-d`. Với `/etc/passwd` ở lệnh 11, cột ngăn bằng `:` nên phải ghi `-d :`. Đổi thành `cut -f 1` thì ra `An` và `Binh`.
 
+```nho
+cut -f 2 → lấy cột 2; không ghi -d thì cột ngăn bằng Tab
+```
+
 ## Tóm tắt chặng
 
 | Lệnh | Làm gì |
@@ -338,3 +377,11 @@ Binh [Tab]  KTPM2
 | `C` (viết hoa, tách riêng) | Bung vào thư mục khác |
 
 Tập trình soạn thảo `vi` của chặng này xem ở [Bài 19](/bai/trinh-soan-thao-vi) và [Bài 20](/bai/thuc-hanh-vi).
+
+## Học kỹ hay biết qua
+
+| Mức | Lệnh | Vì sao |
+|---|---|---|
+| Học kỹ, dùng nhiều | `tar -czvf`, `tar -tzvf`, `tar -xzvf ... -C` | Sao lưu, chuyển cả thư mục sang máy khác, bung mã nguồn tải về đều dùng `tar` |
+| Học kỹ | `cut -d ... -f ...` | Lấy đúng cột cần thiết từ file cấu hình, file log |
+| Biết là đủ | `gzip` riêng lẻ, `seq` | `tar -z` đã gọi gzip giúp bạn; `seq` chủ yếu để tạo dữ liệu thử |

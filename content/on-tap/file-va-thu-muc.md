@@ -27,6 +27,10 @@ Tạo hai thư mục `documents` và `backup` bên trong `~/thuchanh/tomtat2`. T
 
 Có `-p` thì cả hai trường hợp đều không báo lỗi.
 
+```nho
+mkdir -p a/b/c → tạo cả chuỗi thư mục; có rồi thì không báo lỗi
+```
+
 ## 2. `cd ~/thuchanh/tomtat2`
 
 Đi vào thư mục vừa tạo. Lệnh không in gì.
@@ -37,6 +41,10 @@ Có `-p` thì cả hai trường hợp đều không báo lỗi.
 | `~/thuchanh/tomtat2` | Thư mục cần vào, tính từ thư mục nhà (`~`) | [Bài 9](/bai/pwd-va-cd) |
 
 Từ đây, các đường dẫn không bắt đầu bằng `/` hay `~` được tính từ `~/thuchanh/tomtat2` (đường dẫn tương đối, [Bài 6](/bai/cay-thu-muc)). Ví dụ `documents/file1.txt` là `~/thuchanh/tomtat2/documents/file1.txt`.
+
+```nho
+đường dẫn không bắt đầu bằng / hay ~ → tính từ chỗ đang đứng
+```
 
 ## 3. `touch documents/file1.txt documents/file2.txt documents/file12.txt documents/baocao.doc documents/baocao.docx`
 
@@ -62,6 +70,10 @@ file2.txt
 ```
 
 `ls` xếp các tên theo thứ tự chữ cái. Trên máy bạn, thứ tự có thể hơi khác (ví dụ `file12.txt` đứng trước `file1.txt`), vì cách xếp còn tuỳ ngôn ngữ cài trên máy. Các kết quả khác trong trang cũng vậy.
+
+```nho
+touch file → tạo file rỗng
+```
 
 ## 4. `ls documents/file?.txt`
 
@@ -101,6 +113,10 @@ documents/file12.txt
 documents/file2.txt
 ```
 
+```nho
+? → đúng 1 ký tự bất kỳ
+```
+
 ## 5. `cp documents/*.txt backup/`
 
 Chép cả 3 file `.txt` sang thư mục `backup`. Lệnh không in gì.
@@ -131,6 +147,11 @@ cp documents/file1.txt documents/file12.txt documents/file2.txt backup/
 
 Có nhiều file nguồn thì đích phải là một thư mục.
 
+```nho
+*  → chuỗi bất kỳ, kể cả rỗng
+cp → chép, bản gốc còn
+```
+
 ## 6. `mv documents/*.doc* backup/`
 
 Chuyển cả `baocao.doc` lẫn `baocao.docx` sang `backup`. Lệnh không in gì.
@@ -154,6 +175,10 @@ baocao.docx     baocao + .doc + x               ← khớp
 file1.txt
 file12.txt
 file2.txt
+```
+
+```nho
+mv → chuyển hoặc đổi tên, bản gốc mất
 ```
 
 ## 7. `tree`
@@ -184,6 +209,10 @@ Vẽ cây thư mục từ chỗ đang đứng.
 
 **Đọc kết quả:** `.` ở đầu là thư mục đang đứng. `backup` có 5 file: 3 file `.txt` chép sang và 2 file `.doc*` chuyển sang. `documents` còn 3 file `.txt`. Dòng cuối đếm 3 thư mục (tính cả `.`) và 8 file.
 
+```nho
+tree → vẽ cây thư mục (phải cài thêm)
+```
+
 ## 8. `echo "dong 1" > ghichu.txt`
 
 Tạo file `ghichu.txt` có một dòng `dong 1`. Lệnh không in gì.
@@ -200,6 +229,10 @@ Tạo file `ghichu.txt` có một dòng `dong 1`. Lệnh không in gì.
 ```minhhoa
 echo "dong 1"          > ghichu.txt
 └─ tạo ra chữ dong 1   └─ ghi chữ đó vào file, không in ra màn hình
+```
+
+```nho
+> → ghi vào file, xoá nội dung cũ
 ```
 
 ## 9. `echo "dong 2" >> ghichu.txt`
@@ -222,6 +255,10 @@ Thêm dòng `dong 2` vào cuối `ghichu.txt`. Lệnh không in gì.
 
 Nếu lệnh 9 dùng `>` thay vì `>>`, file chỉ còn đúng một dòng `dong 2`.
 
+```nho
+>> → ghi thêm xuống cuối file
+```
+
 ## 10. `cat ghichu.txt`
 
 In nội dung file.
@@ -240,6 +277,10 @@ dong 2
 
 Dòng 1 do `>` tạo ở lệnh 8, dòng 2 do `>>` thêm ở lệnh 9.
 
+```nho
+cat file → in cả file
+```
+
 ## 11. `tail -1 ghichu.txt`
 
 In dòng cuối của file.
@@ -257,6 +298,10 @@ dong 2
 ```
 
 **Đổi `tail` thành `head`** thì lấy dòng đầu: `head -1 ghichu.txt` in `dong 1`. `tail` hay dùng để xem các dòng mới nhất của file nhật ký, vì dòng mới luôn được ghi xuống cuối.
+
+```nho
+tail -N file → N dòng cuối, hay dùng để xem log mới nhất
+```
 
 ## 12. `du -sh .`
 
@@ -290,6 +335,10 @@ du -h .
 
 Đĩa cấp chỗ theo từng khối 4 KB. Mỗi thư mục chiếm một khối; `ghichu.txt` dù chỉ có vài chữ cũng chiếm một khối; các file rỗng không chiếm khối nào. Ba thư mục (`.`, `documents`, `backup`) cộng `ghichu.txt` là 4 khối, tức `16K`.
 
+```nho
+du -sh thư-mục → thư mục nặng bao nhiêu
+```
+
 ## 13. `rm -r backup`
 
 Xoá thư mục `backup` cùng mọi file bên trong. Lệnh không in gì và không hỏi lại.
@@ -311,6 +360,10 @@ rm: cannot remove 'backup': Is a directory
 ```
 
 **Cẩn thận:** `rm -r` xoá hết không hỏi. Gõ `pwd` và `ls` để chắc đang xoá đúng chỗ trước khi chạy.
+
+```nho
+rm -r thư-mục → xoá cả thư mục; không có thùng rác, không hỏi lại
+```
 
 ## 14. `ls`
 
@@ -351,3 +404,10 @@ ghichu.txt
 | `*` | Chuỗi bất kỳ, dài bao nhiêu cũng được, kể cả rỗng |
 | `>` | Ghi vào file, xoá nội dung cũ |
 | `>>` | Ghi thêm xuống cuối file |
+
+## Học kỹ hay biết qua
+
+| Mức | Lệnh | Vì sao |
+|---|---|---|
+| Học kỹ, dùng hằng ngày | `mkdir -p`, `cp`, `mv`, `rm -r`, `cat`, `tail`, `>`, `>>`, `*` | Tạo, chép, chuyển, xoá, xem file là việc làm hằng ngày trên máy chủ |
+| Biết là đủ | `tree`, `?`, `du -sh` | `tree` phải cài thêm; `?` ít dùng hơn `*`; `du -sh` dùng khi cần tìm thư mục chiếm nhiều chỗ |
