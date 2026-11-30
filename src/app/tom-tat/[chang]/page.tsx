@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, ListChecks } from "lucide-react";
+import { ArrowLeft, ArrowRight, ListChecks, TerminalSquare } from "lucide-react";
 import { Markdown } from "@/components/markdown";
+import { getQuickTryModules } from "@/lib/quick-try";
 import { getSummary, getSummaryModules, lessonRange } from "@/lib/review";
 
 export function generateStaticParams() {
@@ -24,6 +25,7 @@ export default async function SummaryPage({ params }: PageProps<"/tom-tat/[chang
   const summary = getSummary(chang);
   if (!summary) notFound();
   const { mod, body, headings, prev, next } = summary;
+  const quickTry = getQuickTryModules().some((item) => item.slug === mod.slug);
 
   return (
     <div className="mx-auto grid w-full max-w-7xl flex-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_13rem]">
@@ -66,6 +68,16 @@ export default async function SummaryPage({ params }: PageProps<"/tom-tat/[chang
             </p>
           </header>
           <Markdown source={body} />
+          {quickTry && (
+            <Link href={`/on-tap/${mod.slug}`} className="panel mt-6 flex items-center gap-3 p-4 transition-colors hover:border-border-strong">
+              <TerminalSquare className="size-5 shrink-0 text-primary" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">Giải thích từng chữ của khối Thử nhanh</span>
+                <span className="block text-sm text-muted">Ôn tập chặng {mod.index + 1}: mỗi lệnh tách ra từng phần, kèm link tới bài đã dạy</span>
+              </span>
+              <ArrowRight className="size-4 shrink-0 text-muted" aria-hidden />
+            </Link>
+          )}
         </article>
 
         <nav aria-label="Đi tiếp" className="mt-8 grid grid-cols-1 gap-3 border-t border-border pt-6 sm:grid-cols-2">

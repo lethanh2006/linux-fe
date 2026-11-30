@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { Markdown } from "@/components/markdown";
+import { OnTapTabs } from "@/components/on-tap-tabs";
 import { explainCommands, extractHeadings, lessonOrder } from "@/lib/content";
 import { buildConcepts } from "@/lib/glossary";
+import { getQuickTryModules } from "@/lib/quick-try";
 
 export const metadata: Metadata = {
   title: "Ôn tập",
@@ -15,6 +17,7 @@ export default function OnTapPage() {
   const body = explainCommands(source);
   const headings = extractHeadings(body);
   const { inline } = buildConcepts(null, source, lessonOrder());
+  const firstQuickTry = getQuickTryModules()[0];
 
   return (
     <div className="mx-auto grid w-full max-w-7xl flex-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
@@ -34,6 +37,7 @@ export default function OnTapPage() {
       </aside>
 
       <main className="min-w-0">
+        <OnTapTabs active="questions" quickTryHref={firstQuickTry ? `/on-tap/${firstQuickTry.slug}` : null} />
         <header className="border-b border-border pb-6">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Ôn tập</h1>
           <p className="mt-3 text-muted">

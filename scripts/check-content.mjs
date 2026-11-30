@@ -6,6 +6,8 @@
 // - ba tài liệu ôn tập có link, bảng, khối code và details hợp lệ;
 // - bộ thuật ngữ và từ điển lệnh không trùng, bài ghi trong `taught` có thật;
 // - mọi lệnh, lệnh con, tuỳ chọn trong các khối ```bash đều được giải thích (trong bài hoặc trong từ điển).
+// - Ôn tập "Thử nhanh từng chặng" (content/on-tap/<chặng>.md): mỗi dòng của khối Thử nhanh có mục giải thích,
+//   mỗi chữ trong dòng có trong bảng, link "Bài N" / "MRn" trỏ đúng bài.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
@@ -91,6 +93,15 @@ if (existsSync(onTap)) {
   pages.push({ where: "content/on-tap.md", slug: null, content });
 }
 
+// Ôn tập từng chặng: content/on-tap/<slug-chặng>.md giải thích từng chữ trong khối Thử nhanh của trang tóm tắt.
+const quickTryDir = path.join(root, "content/on-tap");
+const quickTryFiles = existsSync(quickTryDir) ? readdirSync(quickTryDir).filter((f) => f.endsWith(".md")) : [];
+for (const file of quickTryFiles) {
+  const where = `content/on-tap/${file}`;
+  if (!reviewFiles.includes(file)) errors.push(`${where}: không có trang tóm tắt content/review/${file} tương ứng`);
+  validateMarkdown(readFileSync(path.join(quickTryDir, file), "utf8"), where);
+}
+
 // Bộ thuật ngữ và từ điển lệnh là file TypeScript: Node 22.18 trở lên chạy thẳng được (tự bỏ phần kiểu).
 try {
   const { CURRICULUM } = await import("../src/content/curriculum.ts");
@@ -129,6 +140,33 @@ try {
     if (options.has(id)) errors.push(`src/content/commands.ts: trùng tuỳ chọn "${id}"`);
     options.add(id);
     taughtOk("src/content/commands.ts", id, option.taught);
+  }
+
+
+  // Link "[Bài 14](/bai/...)" hay "[MR15](/bai/...)" phải trỏ đúng bài mang số đó.
+  const shortLabel = new Map(order.map((lesson) => [lesson.slug, lesson.label.replace(/^Mở rộng /, "MR")]));
+  const checkLabels = (content, where) => {
+    for (const m of content.matchAll(/\[(Bài \d+|MR\d+)\]\(\/bai\/([a-z0-9-]+)\)/g)) {
+      const want = shortLabel.get(m[2]);
+      if (want && want !== m[1]) errors.push(`${where}: link "${m[1]}" trỏ tới /bai/${m[2]}, nhưng bài đó là ${want}`);
+    }
+  };
+  checkLabels(readFileSync(path.join(root, "content/on-tap.md"), "utf8"), "content/on-tap.md");
+
+  const { quickTrySection, quickTryLines, checkExplanation } = await import("../src/lib/quick-try-parse.ts");
+  for (const file of quickTryFiles) {
+    const where = `content/on-tap/${file}`;
+    const content = readFileSync(path.join(quickTryDir, file), "utf8");
+    checkLabels(content, where);
+    const summary = path.join(reviewDir, file);
+    const section = existsSync(summary) ? quickTrySection(readFileSync(summary, "utf8")) : null;
+    if (!section) {
+      errors.push(`${where}: trang tóm tắt content/review/${file} không có mục "## Thử nhanh"`);
+      continue;
+    }
+    for (const problem of checkExplanation(quickTryLines(section), content)) {
+      errors.push(`${where}: ${problem} (khối Thử nhanh ở content/review/${file})`);
+    }
   }
 
   const dictionary = { commands: COMMANDS, options: COMMAND_OPTIONS, operators: OPERATORS, ignore: NOT_COMMANDS };

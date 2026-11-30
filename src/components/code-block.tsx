@@ -5,20 +5,22 @@ import { CopyButton } from "./copy-button";
  * - ```bash: mỗi dòng lệnh có dấu nhắc $; dòng bắt đầu bằng # là chú thích;
  *   dòng nối tiếp (dòng trước kết thúc bằng \) và nội dung heredoc không có dấu nhắc.
  * - ```text: kết quả in ra màn hình, không có dấu nhắc.
+ * - ```minhhoa: hình vẽ bằng chữ để giải thích (chia phần câu lệnh, đánh dấu dòng khớp), không có dấu nhắc.
  * - Ngôn ngữ khác (ini, yaml, ...): nội dung file.
  */
 export function CodeBlock({ code, lang }: { code: string; lang: string }) {
   const text = code.replace(/\n$/, "");
   const isShell = lang === "bash" || lang === "sh" || lang === "shell";
-  const label = isShell ? "Lệnh" : lang === "text" ? "Kết quả" : `File · ${lang}`;
+  const isOutput = lang === "text" || lang === "minhhoa";
+  const label = isShell ? "Lệnh" : lang === "text" ? "Kết quả" : lang === "minhhoa" ? "Minh hoạ" : `File · ${lang}`;
 
   return (
-    <figure className={`code-block${lang === "text" ? " is-output" : ""}`}>
+    <figure className={`code-block${isOutput ? " is-output" : ""}`}>
       <figcaption className="flex items-center justify-between border-b border-white/10 px-3 py-1.5">
         <span className="text-xs font-medium tracking-wide text-terminal-fg/60">{label}</span>
-        {lang !== "text" && <CopyButton text={isShell ? stripComments(text) : text} />}
+        {!isOutput && <CopyButton text={isShell ? stripComments(text) : text} />}
       </figcaption>
-      <pre className={lang === "text" ? "is-output" : undefined}>
+      <pre className={isOutput ? "is-output" : undefined}>
         <code>{isShell ? <ShellLines text={text} /> : text}</code>
       </pre>
     </figure>
