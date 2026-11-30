@@ -23,7 +23,7 @@ Bài học đọc thẳng từ file, nên không có backend vẫn xem được 
 | `/` | Lộ trình: phần 1 bám video TITV 5–34 (30 bài), phần 2 mở rộng theo LPIC-1; kèm tiến độ và nút học tiếp |
 | `/bai/<slug>` | Một bài: giải thích, bảng tách lệnh, thực hành có đáp án ẩn, câu hỏi kiểm tra, đánh dấu đã học |
 | `/tra-cuu` | Tìm lệnh đã được giải thích ở bài nào |
-| `/tom-tat`, `/tom-tat/<chặng>` | Tóm tắt từng chặng của khoá chính: ý chính, bảng lệnh của từng bài, khối lệnh để chạy thử |
+| `/tom-tat`, `/tom-tat/<chặng>` | Tóm tắt từng chặng (cả 13 chặng): ý chính, bảng lệnh của từng bài, khối lệnh để chạy thử |
 | `/tien-do` | Mã học viên, khôi phục tiến độ từ máy khác, điểm từng bài |
 | `/nguon` | Các nguồn dùng để soạn bài và để học thêm |
 

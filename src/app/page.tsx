@@ -48,7 +48,7 @@ export default function Home() {
       <section aria-labelledby="review" className="panel mt-8 flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 id="review" className="font-semibold">Cần ôn nhanh?</h2>
-          <p className="mt-1 text-sm text-muted">Mỗi chặng của khoá chính có một trang tóm tắt: ý chính, bảng lệnh của từng bài và khối lệnh để chạy thử.</p>
+          <p className="mt-1 text-sm text-muted">Mỗi chặng có một trang tóm tắt: ý chính, bảng lệnh của từng bài và khối lệnh để chạy thử.</p>
         </div>
         <Link href="/tom-tat" className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
           Xem tóm tắt các chặng <ArrowRight className="size-4" aria-hidden />

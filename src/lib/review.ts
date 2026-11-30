@@ -3,6 +3,16 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { SUMMARY_DIR, extractHeadings, getModules } from "@/lib/content";
 
+/** Khoảng bài của chặng: "Bài 5–9" ở phần 1, "Mở rộng 1–7" ở phần 2. */
+export function lessonRange(mod: { part: 1 | 2; lessons: { code: string }[] }) {
+  const codes = mod.lessons.map((lesson) => lesson.code.replace(/^MR/, ""));
+  const first = codes[0];
+  const last = codes.at(-1);
+  if (!first || !last) return "";
+  const prefix = mod.part === 1 ? "Bài" : "Mở rộng";
+  return first === last ? `${prefix} ${first}` : `${prefix} ${first}–${last}`;
+}
+
 /** Các chặng có trang tóm tắt, theo thứ tự lộ trình. */
 export function getSummaryModules() {
   return getModules().filter((mod) => mod.summary);

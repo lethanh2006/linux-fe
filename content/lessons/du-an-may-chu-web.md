@@ -31,14 +31,14 @@ Từ một máy Ubuntu 24.04 mới cài, dựng một máy chủ web như ngoài
 
 | Thành phần | Làm bằng | Học ở |
 |---|---|---|
-| Đăng nhập an toàn bằng SSH key, không dùng root | `useradd`, `ssh-copy-id`, `sshd_config` | [17](/bai/lenh-quan-ly-nguoi-dung), [49](/bai/ssh-va-ma-hoa) |
-| Tường lửa chỉ mở 22, 80, 443 | `ufw` | [48](/bai/bao-mat-may-chu) |
-| Trang web tĩnh | nginx + `/var/www/shop` | [18](/bai/phan-quyen-file), [25](/bai/apt-va-dpkg) |
-| API (Python) chạy như dịch vụ, tự khởi động lại | systemd unit, user hệ thống | [22](/bai/systemd-dich-vu) |
+| Đăng nhập an toàn bằng SSH key, không dùng root | `useradd`, `ssh-copy-id`, `sshd_config` | [27](/bai/lenh-quan-ly-nguoi-dung), [MR28](/bai/ssh-va-ma-hoa) |
+| Tường lửa chỉ mở 22, 80, 443 | `ufw` | [MR27](/bai/bao-mat-may-chu) |
+| Trang web tĩnh | nginx + `/var/www/shop` | [30](/bai/phan-quyen-file), [MR1](/bai/apt-va-dpkg) |
+| API (Python) chạy như dịch vụ, tự khởi động lại | systemd unit, user hệ thống | [MR16](/bai/systemd-dich-vu) |
 | nginx chuyển `/api/` vào API (reverse proxy) | `proxy_pass` | bài này |
-| Log | `journalctl`, `/var/log/nginx` | [23](/bai/nhat-ky-he-thong) |
-| Sao lưu hằng ngày, giữ 7 ngày | script Bash + systemd timer | [11](/bai/nen-va-luu-tru), [24](/bai/lap-lich-cong-viec), [39](/bai/bash-thuc-hanh-va-go-loi) |
-| Tự kiểm tra và khôi phục API | script + cron | [24](/bai/lap-lich-cong-viec), [45](/bai/kiem-tra-mang) |
+| Log | `journalctl`, `/var/log/nginx` | [MR17](/bai/nhat-ky-he-thong) |
+| Sao lưu hằng ngày, giữ 7 ngày | script Bash + systemd timer | [18](/bai/nen-va-luu-tru), [MR18](/bai/lap-lich-cong-viec), [MR14](/bai/bash-thuc-hanh-va-go-loi) |
+| Tự kiểm tra và khôi phục API | script + cron | [MR18](/bai/lap-lich-cong-viec), [MR24](/bai/kiem-tra-mang) |
 
 Sơ đồ đường đi của một request:
 

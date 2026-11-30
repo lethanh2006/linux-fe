@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ListChecks } from "lucide-react";
 import { Markdown } from "@/components/markdown";
-import { getSummary, getSummaryModules } from "@/lib/review";
+import { getSummary, getSummaryModules, lessonRange } from "@/lib/review";
 
 export function generateStaticParams() {
   return getSummaryModules().map((mod) => ({ chang: mod.slug }));
@@ -24,8 +24,6 @@ export default async function SummaryPage({ params }: PageProps<"/tom-tat/[chang
   const summary = getSummary(chang);
   if (!summary) notFound();
   const { mod, body, headings, prev, next } = summary;
-  const first = mod.lessons[0];
-  const last = mod.lessons.at(-1);
 
   return (
     <div className="mx-auto grid w-full max-w-7xl flex-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_13rem]">
@@ -58,7 +56,7 @@ export default async function SummaryPage({ params }: PageProps<"/tom-tat/[chang
           <header className="border-b border-border pb-6">
             <p className="text-sm text-muted">
               <Link href="/tom-tat" className="hover:text-primary hover:underline">Tóm tắt</Link>
-              {first && last ? ` · Bài ${first.code}–${last.code}` : null}
+              {` · ${lessonRange(mod)}`}
             </p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight text-balance sm:text-3xl">
               Tóm tắt chặng {mod.index + 1}. {mod.title}
