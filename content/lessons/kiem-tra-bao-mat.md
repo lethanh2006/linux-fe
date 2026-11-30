@@ -27,6 +27,17 @@ quiz:
 
 > Kết quả trong bài lấy từ một máy Ubuntu 24.04.
 
+Kiểm tra bảo mật là soát xem máy có chỗ hở hay dấu hiệu bị xâm nhập không. Bài này soát theo từng câu hỏi:
+
+| Câu hỏi | Xem bằng |
+|---|---|
+| Ai đang và đã đăng nhập, có ai dò mật khẩu không | `w`, `last`, `lastb`, file `/var/log/auth.log` |
+| Ai đã dùng `sudo` làm gì | `journalctl _COMM=sudo` |
+| Cổng nào đang mở | `ss`, `lsof`, `nmap` |
+| Có chương trình SUID lạ không | `find -perm -4000` |
+| Tài khoản nào bất thường | `/etc/passwd`, `/etc/shadow`, `chage` |
+| Người dùng được dùng bao nhiêu tài nguyên | `ulimit` |
+
 ## Ai đang và đã đăng nhập
 
 ```bash

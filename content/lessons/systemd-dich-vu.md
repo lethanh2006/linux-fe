@@ -31,26 +31,87 @@ quiz:
 
 > Kết quả trong bài lấy từ Ubuntu 24.04 có cài nginx (`sudo apt install nginx`).
 
-## systemd và unit
+## Dịch vụ, systemd, systemctl và unit là gì
 
-**systemd** là tiến trình số 1 trên hầu hết bản Linux hiện nay. Nó quản lý mọi thứ cần chạy dưới dạng **unit**. Mỗi unit là một file cấu hình:
+Bốn khái niệm này đi liền nhau. Đọc lần lượt, từ cái quen tới cái mới.
+
+### 1. Dịch vụ: chương trình phải chạy suốt
+
+Có những chương trình phải chạy **liên tục** để phục vụ, kể cả khi không ai đăng nhập vào máy:
+
+| Chương trình | Làm gì |
+|---|---|
+| `nginx` | Chờ trình duyệt gửi yêu cầu, trả trang web |
+| `sshd` | Chờ người khác đăng nhập từ xa qua SSH |
+| `cron` | Chờ tới giờ hẹn để chạy việc |
+
+Chương trình kiểu này gọi là **dịch vụ** (service). Chúng chạy nền, không gắn với cửa sổ terminal nào, nên còn gọi là **daemon**; tên hay kết thúc bằng chữ `d` như `sshd`.
+
+Phải có ai đó bật các dịch vụ khi máy khởi động, chạy lại khi chúng chết, tắt chúng khi tắt máy. Người làm việc đó là systemd.
+
+### 2. systemd: người quản lý
+
+Bật máy, kernel chạy chương trình đầu tiên, có số tiến trình (PID) là 1. Trên Ubuntu, chương trình đó là **systemd** (đã gặp ở [bài 24](/bai/khoi-dong-he-thong)):
+
+```bash
+ps -p 1 -o pid,comm
+```
+
+| Phần | Ý nghĩa |
+|---|---|
+| `ps` | Xem các tiến trình đang chạy |
+| `-p 1` | Chỉ lấy tiến trình có PID là 1 |
+| `-o pid,comm` | Chỉ in hai cột: số PID và tên chương trình |
+
+```text
+    PID COMMAND
+      1 systemd
+```
+
+systemd chạy suốt từ lúc bật tới lúc tắt máy, và làm các việc:
+
+- bật các dịch vụ khi khởi động;
+- theo dõi chúng, chạy lại khi chúng chết (nếu được dặn);
+- thu nhật ký của chúng ([bài mở rộng 17](/bai/nhat-ky-he-thong));
+- tắt chúng đúng thứ tự khi tắt máy.
+
+### 3. systemctl: cái điều khiển
+
+Bạn không nói chuyện thẳng với systemd. Bạn gõ lệnh **systemctl** để gửi yêu cầu cho nó, ví dụ:
+
+```bash
+sudo systemctl restart nginx
+```
+
+| Phần | Ý nghĩa |
+|---|---|
+| `sudo` | Chạy bằng quyền root, vì bật tắt dịch vụ ảnh hưởng cả máy |
+| `systemctl` | Lệnh gửi yêu cầu cho systemd. Tên ghép từ **system** và **ctl** (control: điều khiển) |
+| `restart` | Việc cần làm: dừng rồi chạy lại |
+| `nginx` | Làm với dịch vụ nào |
+
+Hình dung: systemd là **người quản lý** luôn có mặt; systemctl là **cái điều khiển** bạn cầm để sai người quản lý. Gõ xong, lệnh systemctl kết thúc, còn systemd vẫn chạy suốt.
+
+### 4. Unit: mỗi thứ systemd quản lý
+
+systemd không chỉ quản lý dịch vụ. Mỗi thứ nó quản lý gọi chung là một **unit** (đơn vị). Loại unit nhận ra qua đuôi của tên:
 
 | Loại unit | Đuôi | Ví dụ |
 |---|---|---|
 | Dịch vụ | `.service` | `nginx.service`, `ssh.service` |
-| Hẹn giờ | `.timer` | `logrotate.timer` ([bài mở rộng 18](/bai/lap-lich-cong-viec)) |
-| Nhóm mục tiêu | `.target` | `multi-user.target` ([bài 24](/bai/khoi-dong-he-thong)) |
-| Điểm gắn ổ | `.mount` | `home.mount` |
-| Socket | `.socket` | `ssh.socket` |
+| Hẹn giờ chạy việc | `.timer` | `logrotate.timer` ([bài mở rộng 18](/bai/lap-lich-cong-viec)) |
+| Chế độ chạy của máy | `.target` | `multi-user.target` ([bài 24](/bai/khoi-dong-he-thong)) |
+| Điểm gắn ổ | `.mount` | `home.mount`: ổ gắn vào `/home` ([bài mở rộng 5](/bai/mount-va-fstab)) |
+| Cổng chờ kết nối | `.socket` | `ssh.socket` |
 
-Unit file nằm ở hai chỗ:
+Mỗi unit được mô tả bằng một **unit file**: file chữ ghi chạy lệnh gì, bằng tài khoản nào, chạy sau cái gì, chết thì có chạy lại không. Cuối bài bạn sẽ tự viết một file như vậy. Unit file nằm ở hai chỗ:
 
 | Thư mục | Chứa | Sửa được không |
 |---|---|---|
 | `/usr/lib/systemd/system/` | Unit do gói phần mềm cài vào | Không nên. Cập nhật gói sẽ ghi đè |
 | `/etc/systemd/system/` | Unit bạn tự viết, hoặc phần ghi đè | Có. **Ưu tiên hơn** thư mục trên |
 
-Gõ tên dịch vụ có thể bỏ đuôi `.service`: `systemctl status nginx` = `systemctl status nginx.service`.
+Khi gõ tên dịch vụ có thể bỏ đuôi `.service`: `systemctl status nginx` giống `systemctl status nginx.service`.
 
 ## Bật, tắt, khởi động lại
 

@@ -27,6 +27,8 @@ quiz:
 
 > Bài này đi theo video TITV bài 24. Phần đổi chế độ chạy có cách quay lại ngay bên dưới; đọc hết trước khi thử.
 
+Từ lúc bấm nút nguồn tới lúc hiện màn hình đăng nhập, máy đi qua sáu bước. Mỗi bước do một chương trình lo, xong thì trao cho bước sau. Biết thứ tự này thì khi máy không lên, bạn đoán được hỏng ở bước nào.
+
 ## Sáu bước khởi động
 
 | Bước | Ai làm | Làm gì | Lỗi hay gặp |

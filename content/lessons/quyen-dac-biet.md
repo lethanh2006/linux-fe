@@ -25,7 +25,7 @@ quiz:
     explain: "Chữ thường `s`/`t` là có cả bit đặc biệt lẫn `x`. Chữ hoa `S`/`T` là có bit đặc biệt nhưng thiếu `x` bên dưới, thường là đặt nhầm."
 ---
 
-Ngoài `rwx`, mỗi file còn có ba bit đặc biệt. Chúng hiện ra ở vị trí chữ `x` trong `ls -l`.
+Ở [bài 30](/bai/phan-quyen-file), mỗi file có 9 bit quyền `rwx` cho chủ, nhóm và người khác. Ngoài 9 bit đó, mỗi file còn có ba bit đặc biệt. Chúng hiện ra ở vị trí chữ `x` trong `ls -l`.
 
 | Bit | Số | Ký hiệu | Đặt trên | Tác dụng |
 |---|---|---|---|---|

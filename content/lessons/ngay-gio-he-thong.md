@@ -27,6 +27,8 @@ quiz:
 
 > Bài này đi theo video TITV bài 22.
 
+Máy chủ cần giờ đúng: log ghi giờ sai thì khó lần ra sự cố, giờ lệch nhiều thì đăng nhập bằng mã OTP, kiểm tra chứng chỉ HTTPS bị lỗi. Bài này xem và đặt ngày giờ, múi giờ bằng `date` và `timedatectl`.
+
 ## date: xem ngày giờ
 
 ```bash

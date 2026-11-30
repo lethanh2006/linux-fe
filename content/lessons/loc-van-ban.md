@@ -29,6 +29,18 @@ quiz:
     explain: "`sort` đưa IP giống nhau về cạnh nhau, `uniq -c` gộp lại kèm số lần, `sort -rn` sắp theo số giảm dần. Đây là chuỗi lệnh kinh điển để phân tích log."
 ---
 
+Trên máy chủ, phần lớn dữ liệu là chữ: file log, file cấu hình, kết quả của lệnh. Bài này học các lệnh xử lý chữ theo dòng và theo cột. Ghép chúng bằng đường ống `|` ([bài 13](/bai/chuyen-huong-va-pipe)) là trả lời được những câu như "IP nào gọi nhiều nhất", "có bao nhiêu lỗi 404".
+
+| Lệnh | Làm gì |
+|---|---|
+| `cut` | Cắt lấy vài cột của mỗi dòng |
+| `sort` | Sắp xếp các dòng |
+| `uniq` | Gộp, đếm các dòng trùng nằm liền nhau |
+| `tr` | Đổi hoặc xoá ký tự |
+| `paste` | Ghép các file theo cột |
+| `sed` | Sửa chữ hàng loạt theo mẫu |
+| `awk` | Xử lý theo cột, tính tổng |
+
 Tạo file log mẫu để làm theo (mỗi dòng: IP, phương thức, đường dẫn, mã trạng thái, số byte):
 
 ```bash

@@ -25,6 +25,8 @@ quiz:
     explain: "Nếu n có ước lớn hơn căn bậc hai của n thì nó cũng có ước nhỏ hơn. Chỉ cần thử đến khi i*i > n là đủ, nhanh hơn rất nhiều."
 ---
 
+Bài này ghép mọi thứ từ [bài mở rộng 9](/bai/bash-script-dau-tien) tới [bài mở rộng 13](/bai/bash-mang-va-ham) (biến, tham số, `if`, vòng lặp, mảng, hàm) vào ba script hoàn chỉnh, rồi học cách tìm lỗi trong script: chạy từng bước bằng `bash -x`, dừng sớm khi lỗi bằng `set -euo pipefail`, và cho `shellcheck` soát lỗi hay gặp.
+
 ## Bài 1: kiểm tra số nguyên tố (TITV bài 52)
 
 ```bash

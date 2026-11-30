@@ -33,6 +33,8 @@ quiz:
 >
 > **Các lệnh trong bài xoá sạch dữ liệu trên ổ mà chúng chạm vào.** Luôn kiểm tra tên ổ bằng `lsblk` trước. Gõ nhầm `vda` thay vì `vdb` là mất hệ điều hành.
 
+Ổ đĩa mới lắp vào chưa chứa được file. Phải qua mấy bước: chia ổ thành các **phân vùng**, tạo **filesystem** (cách sắp xếp file trên đĩa) trên phân vùng, rồi **gắn** filesystem vào một thư mục trong cây.
+
 ## Các lớp từ ổ đĩa đến file
 
 | Lớp | Là gì | Công cụ |

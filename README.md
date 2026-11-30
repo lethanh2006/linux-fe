@@ -24,6 +24,8 @@ Bài học đọc thẳng từ file, nên không có backend vẫn xem được 
 | `/bai/<slug>` | Một bài: giải thích, bảng tách lệnh, thực hành có đáp án ẩn, câu hỏi kiểm tra, đánh dấu đã học |
 | `/tra-cuu` | Tìm lệnh đã được giải thích ở bài nào |
 | `/tom-tat`, `/tom-tat/<chặng>` | Tóm tắt từng chặng (cả 13 chặng): ý chính, bảng lệnh của từng bài, khối lệnh để chạy thử |
+| `/on-tap` | Trả lời các câu hỏi ôn tập; mỗi lệnh tách từng phần, kèm cột "Học ở" dẫn về bài đã dạy |
+| `/thuat-ngu` | Bộ thuật ngữ: nghĩa ngắn của từng khái niệm và bài dạy nó |
 | `/tien-do` | Mã học viên, khôi phục tiến độ từ máy khác, điểm từng bài |
 | `/nguon` | Các nguồn dùng để soạn bài và để học thêm |
 
@@ -38,6 +40,17 @@ Bài học đọc thẳng từ file, nên không có backend vẫn xem được 
   - Đáp án thực hành bọc trong `<details><summary>Xem đáp án</summary> … </details>`.
 - `pnpm check` kiểm tra frontmatter, câu hỏi, link `/bai/...` và khối code chưa đóng. `pnpm build` tự chạy bước này.
 
+## Khái niệm và giải thích lệnh tự động
+
+Hai bộ dữ liệu giúp người học hiểu từng chữ, kể cả khi bài dùng tới thứ học ở bài khác:
+
+| File | Dùng để |
+|---|---|
+| `src/content/glossary.ts` | Bộ thuật ngữ. Đầu mỗi bài tự có mục "Khái niệm trong bài" (khái niệm mới, khái niệm học ở bài sau, khái niệm đã học); lần đầu một thuật ngữ xuất hiện trong bài được gắn link về bài đã dạy nó. `taught` là các bài dạy khái niệm đó |
+| `src/content/commands.ts` | Từ điển lệnh, tuỳ chọn, lệnh con và ký hiệu shell (`\|`, `2>&1`, `$( )`...). Dưới mỗi khối ` ```bash `, chữ nào bài chưa giải thích thì tự có một dòng trong bảng `\| Phần \| Ý nghĩa \|`, kèm link bài đã dạy. Mỗi chữ chỉ giải thích một lần trong bài |
+
+`pnpm check` báo lỗi khi một khối lệnh có chữ chưa được giải thích ở đâu cả: giải thích ngay trong bài (bảng `| Phần | Ý nghĩa |` ngay dưới lệnh), hoặc thêm một dòng vào `src/content/commands.ts`. Logic nằm ở `src/lib/glossary.ts` và `src/lib/command-notes.ts` (có test ở `scripts/command-notes.test.mjs`).
+
 ## Lệnh
 
 | Lệnh | Làm gì |
@@ -46,8 +59,8 @@ Bài học đọc thẳng từ file, nên không có backend vẫn xem được 
 | `pnpm build` | Build bản production |
 | `pnpm start` | Chạy bản đã build ở cổng 3001 |
 | `pnpm lint` | Kiểm tra code bằng ESLint |
-| `pnpm test` | Kiểm tra chuyển đổi tiến độ của slug cũ (Node.js 22.6 trở lên) |
-| `pnpm check` | Kiểm tra nội dung bài học |
+| `pnpm test` | Kiểm tra chuyển đổi tiến độ của slug cũ và bộ giải thích lệnh (Node.js 22.6 trở lên) |
+| `pnpm check` | Kiểm tra nội dung bài học, thuật ngữ, từ điển lệnh (phần từ điển cần Node.js 22.18 trở lên) |
 
 ## Tóm tắt chặng
 

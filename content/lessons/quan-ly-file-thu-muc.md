@@ -31,6 +31,8 @@ quiz:
 
 > Bài này đi theo video TITV bài 10. Video dài khoảng một giờ, nên chia ra học từng phần: liệt kê, thư mục, file, chép, di chuyển, xoá.
 
+Bài này học các lệnh làm việc với file và thư mục: xem (`ls`, `tree`, `du`), tạo (`mkdir`, `touch`, `echo`), chép (`cp`), di chuyển và đổi tên (`mv`), xoá (`rm`, `rmdir`).
+
 Tạo một thư mục riêng để thực hành, mọi lệnh trong bài chạy ở đây:
 
 ```bash

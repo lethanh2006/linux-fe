@@ -6,6 +6,7 @@ const NAV = [
   { href: "/", label: "Lộ trình" },
   { href: "/tom-tat", label: "Tóm tắt" },
   { href: "/on-tap", label: "Ôn tập" },
+  { href: "/thuat-ngu", label: "Thuật ngữ" },
   { href: "/tra-cuu", label: "Tra cứu lệnh" },
   { href: "/tien-do", label: "Tiến độ" },
   { href: "/nguon", label: "Nguồn học" },

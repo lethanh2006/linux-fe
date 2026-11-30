@@ -3,16 +3,20 @@ import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
+import { remarkGlossaryLinks, type InlineLink } from "@/lib/glossary";
 import { CodeBlock } from "./code-block";
 
 type CodeProps = { className?: string; children?: ReactNode };
 
-/** Hiển thị nội dung bài học (Markdown + bảng GFM + thẻ <details> cho đáp án). */
-export function Markdown({ source }: { source: string }) {
+/**
+ * Hiển thị nội dung bài học (Markdown + bảng GFM + thẻ <details> cho đáp án).
+ * `links`: thuật ngữ cần gắn link khi gặp lần đầu. `waitForMarker`: chỉ gắn sau mục "Khái niệm trong bài".
+ */
+export function Markdown({ source, links, waitForMarker = false }: { source: string; links?: InlineLink[]; waitForMarker?: boolean }) {
   return (
     <div className="lesson-body">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={links?.length ? [remarkGfm, [remarkGlossaryLinks, { links, waitForMarker }]] : [remarkGfm]}
         rehypePlugins={[rehypeRaw, rehypeSlug]}
         components={{
           pre({ children }) {
@@ -27,10 +31,10 @@ export function Markdown({ source }: { source: string }) {
               </div>
             );
           },
-          a({ href, children }) {
+          a({ href, title, children }) {
             const external = href?.startsWith("http");
             return (
-              <a href={href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
+              <a href={href} title={title} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
                 {children}
               </a>
             );

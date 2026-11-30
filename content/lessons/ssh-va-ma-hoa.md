@@ -27,6 +27,10 @@ quiz:
 
 > Phần SSH cần một máy chạy dịch vụ SSH. Để tự thực hành chỉ với một máy, bài này cho user `hocvien` trên máy `lab` SSH tới user `deploy` trên chính máy đó (qua `localhost`). Với máy chủ thật, chỉ cần thay `localhost` bằng IP hoặc tên máy chủ.
 
+## SSH và GPG là gì
+
+**SSH** (Secure Shell) là cách đăng nhập và chạy lệnh trên máy khác qua mạng; mọi thứ đi qua đều được mã hoá. Phía máy chủ chạy dịch vụ `sshd` ([bài mở rộng 27](/bai/bao-mat-may-chu)), phía bạn dùng lệnh `ssh`. **GPG** là công cụ mã hoá và ký file. Cả hai dựa trên cùng một ý tưởng ở phần dưới.
+
 ## Mật mã khoá công khai
 
 SSH key và GPG cùng dựa trên **mật mã khoá công khai**: mỗi người có một cặp khoá.

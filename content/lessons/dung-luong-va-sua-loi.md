@@ -27,6 +27,13 @@ quiz:
 
 > Phần sửa lỗi filesystem dùng ổ phụ đã chia ở [bài mở rộng 4](/bai/phan-vung-va-filesystem).
 
+Hai sự cố về ổ đĩa hay gặp nhất trên máy chủ:
+
+| Sự cố | Dấu hiệu | Công cụ trong bài |
+|---|---|---|
+| Ổ đầy | Ghi file báo `No space left on device`, dịch vụ ngừng ghi log, cơ sở dữ liệu chết | `df` xem ổ nào đầy, `du` tìm thư mục chiếm chỗ, `lsof` tìm file đã xoá mà vẫn chiếm chỗ |
+| Filesystem hỏng | Sau khi mất điện hay rút ổ đột ngột: lỗi đọc file, máy khởi động vào chế độ sửa lỗi | `fsck`, `xfs_repair` kiểm tra và sửa |
+
 ## df: ổ nào sắp đầy
 
 ```bash

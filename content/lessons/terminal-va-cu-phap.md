@@ -76,7 +76,7 @@ Tuỳ chọn có hai kiểu viết:
 
 Linux **phân biệt chữ hoa, chữ thường**: `ls` khác `LS`, `-r` khác `-R`.
 
-Gõ sai tuỳ chọn, lệnh báo:
+Gõ sai tuỳ chọn (`ls` không có tuỳ chọn `-z`), lệnh báo:
 
 ```bash
 ls -z

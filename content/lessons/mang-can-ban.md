@@ -25,6 +25,8 @@ quiz:
     explain: "Máy chỉ nói chuyện trực tiếp được với máy trong cùng subnet. Gói tin đi ra ngoài (Internet) được gửi cho gateway (thường là router) để nó chuyển tiếp."
 ---
 
+Bài này học các khái niệm nền của mạng mà những bài sau dùng tới: tầng mạng, địa chỉ IP, subnet, gateway, DNS, cổng, TCP và UDP. Ít lệnh, chủ yếu là hiểu.
+
 ## Mô hình các tầng
 
 Dữ liệu đi qua mạng được đóng gói qua nhiều tầng. Không cần thuộc mô hình 7 tầng OSI, chỉ cần nắm 4 tầng thực tế của TCP/IP:

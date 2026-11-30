@@ -3,7 +3,9 @@
 // - mỗi câu hỏi có ít nhất 2 lựa chọn, đáp án nằm trong khoảng;
 // - link nội bộ /bai/<slug> trỏ tới bài có trong lộ trình;
 // - mọi file trong content/lessons có trong lộ trình;
-// - ba tài liệu ôn tập có link, bảng, khối code và details hợp lệ.
+// - ba tài liệu ôn tập có link, bảng, khối code và details hợp lệ;
+// - bộ thuật ngữ và từ điển lệnh không trùng, bài ghi trong `taught` có thật;
+// - mọi lệnh, lệnh con, tuỳ chọn trong các khối ```bash đều được giải thích (trong bài hoặc trong từ điển).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
@@ -13,6 +15,8 @@ const curriculum = readFileSync(path.join(root, "src/content/curriculum.ts"), "u
 const slugs = new Set([...curriculum.matchAll(/\{ slug: "([a-z0-9-]+)", title:/g)].map((m) => m[1]));
 const dir = path.join(root, "content/lessons");
 const errors = [];
+/** Các trang có khối lệnh cần giải thích: { where, slug, after, content }. */
+const pages = [];
 
 function validateMarkdown(content, where) {
   for (const m of content.matchAll(/\]\(\/bai\/([a-z0-9-]+)/g)) {
@@ -64,6 +68,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".md"))) {
     if (typeof q.explain !== "string") errors.push(`${where}: câu ${n} thiếu explain`);
   }
   validateMarkdown(content, where);
+  pages.push({ where, slug, content });
 }
 
 // Tóm tắt chặng: content/review/<slug-chặng>.md, tên file phải là slug của một chặng.
@@ -73,12 +78,70 @@ const reviewFiles = existsSync(reviewDir) ? readdirSync(reviewDir).filter((f) =>
 for (const file of reviewFiles) {
   const where = `content/review/${file}`;
   if (!moduleSlugs.has(file.replace(/\.md$/, ""))) errors.push(`${where}: tên file không phải slug của chặng nào`);
-  validateMarkdown(readFileSync(path.join(reviewDir, file), "utf8"), where);
+  const content = readFileSync(path.join(reviewDir, file), "utf8");
+  validateMarkdown(content, where);
+  pages.push({ where, slug: null, module: file.replace(/\.md$/, ""), content });
 }
 
 // Trang Ôn tập: trả lời các câu hỏi trong note.
 const onTap = path.join(root, "content/on-tap.md");
-if (existsSync(onTap)) validateMarkdown(readFileSync(onTap, "utf8"), "content/on-tap.md");
+if (existsSync(onTap)) {
+  const content = readFileSync(onTap, "utf8");
+  validateMarkdown(content, "content/on-tap.md");
+  pages.push({ where: "content/on-tap.md", slug: null, content });
+}
+
+// Bộ thuật ngữ và từ điển lệnh là file TypeScript: Node 22.18 trở lên chạy thẳng được (tự bỏ phần kiểu).
+try {
+  const { CURRICULUM } = await import("../src/content/curriculum.ts");
+  const { GLOSSARY } = await import("../src/content/glossary.ts");
+  const { COMMANDS, COMMAND_OPTIONS, NOT_COMMANDS, OPERATORS } = await import("../src/content/commands.ts");
+  const { addCommandNotes } = await import("../src/lib/command-notes.ts");
+
+  let extra = 0;
+  const order = CURRICULUM.flatMap((mod) =>
+    mod.lessons.map((lesson) => {
+      if (mod.part === 2) extra += 1;
+      return { slug: lesson.slug, label: mod.part === 1 ? `Bài ${lesson.videos[0]}` : `Mở rộng ${extra}` };
+    }),
+  );
+  const lastOfModule = new Map(CURRICULUM.map((mod) => [mod.slug, mod.lessons.at(-1)?.slug]));
+  const taughtOk = (where, what, slug) => {
+    if (slug && !slugs.has(slug)) errors.push(`${where}: "${what}" ghi taught "${slug}" không có trong lộ trình`);
+  };
+
+  const ids = new Set();
+  for (const term of GLOSSARY) {
+    if (ids.has(term.id)) errors.push(`src/content/glossary.ts: trùng id "${term.id}"`);
+    ids.add(term.id);
+    for (const slug of term.taught ?? []) taughtOk("src/content/glossary.ts", term.id, slug);
+  }
+
+  const names = new Set();
+  for (const command of COMMANDS) {
+    if (names.has(command.name)) errors.push(`src/content/commands.ts: trùng lệnh "${command.name}"`);
+    names.add(command.name);
+    taughtOk("src/content/commands.ts", command.name, command.taught);
+  }
+  const options = new Set();
+  for (const option of COMMAND_OPTIONS) {
+    const id = `${option.cmd} ${option.opt}`;
+    if (options.has(id)) errors.push(`src/content/commands.ts: trùng tuỳ chọn "${id}"`);
+    options.add(id);
+    taughtOk("src/content/commands.ts", id, option.taught);
+  }
+
+  const dictionary = { commands: COMMANDS, options: COMMAND_OPTIONS, operators: OPERATORS, ignore: NOT_COMMANDS };
+  for (const page of pages) {
+    const after = page.module ? lastOfModule.get(page.module) : undefined;
+    const { missing } = addCommandNotes(page.content, page.slug, dictionary, order, after);
+    for (const id of new Set(missing)) {
+      errors.push(`${page.where}: chưa giải thích "${id}". Giải thích ngay trong bài, hoặc thêm vào src/content/commands.ts`);
+    }
+  }
+} catch (err) {
+  console.warn(`Bỏ qua kiểm tra thuật ngữ và từ điển lệnh (cần Node 22.18 trở lên): ${err.message}`);
+}
 
 if (errors.length) {
   console.error(errors.join("\n"));

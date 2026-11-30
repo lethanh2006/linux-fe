@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { Markdown } from "@/components/markdown";
-import { extractHeadings } from "@/lib/content";
+import { explainCommands, extractHeadings, lessonOrder } from "@/lib/content";
+import { buildConcepts } from "@/lib/glossary";
 
 export const metadata: Metadata = {
   title: "Ôn tập",
@@ -10,8 +11,10 @@ export const metadata: Metadata = {
 };
 
 export default function OnTapPage() {
-  const body = readFileSync(path.join(process.cwd(), "content", "on-tap.md"), "utf8");
+  const source = readFileSync(path.join(process.cwd(), "content", "on-tap.md"), "utf8");
+  const body = explainCommands(source);
   const headings = extractHeadings(body);
+  const { inline } = buildConcepts(null, source, lessonOrder());
 
   return (
     <div className="mx-auto grid w-full max-w-7xl flex-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
@@ -37,7 +40,7 @@ export default function OnTapPage() {
             Trả lời các câu hỏi trong note: lệnh của bài lab Nginx, Nginx chạy trên Linux thế nào và khác Docker ra sao, Docker Compose, node và Pod trong Kubernetes, systemd, đổi đường dẫn và phân quyền.
           </p>
         </header>
-        <Markdown source={body} />
+        <Markdown source={body} links={inline} />
       </main>
     </div>
   );

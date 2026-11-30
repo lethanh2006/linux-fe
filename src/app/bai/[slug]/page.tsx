@@ -130,7 +130,7 @@ export default async function LessonPage({ params }: PageProps<"/bai/[slug]">) {
             )}
           </header>
 
-          <Markdown source={lesson.body} />
+          <Markdown source={lesson.body} links={lesson.links} waitForMarker />
         </article>
 
         {lesson.front.quiz?.length > 0 && <Quiz slug={lesson.slug} questions={lesson.front.quiz} />}

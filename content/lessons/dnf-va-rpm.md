@@ -25,6 +25,18 @@ quiz:
     explain: "`dnf history` liệt kê từng giao dịch kèm ID. `dnf history undo ID` đảo ngược giao dịch đó, rất hữu ích khi một lần cập nhật gây lỗi."
 ---
 
+## Họ Red Hat là gì
+
+Ubuntu thuộc **họ Debian**. Họ lớn thứ hai là **họ Red Hat**:
+
+| Bản | Là gì |
+|---|---|
+| RHEL (Red Hat Enterprise Linux) | Bản cho doanh nghiệp, trả phí để được hỗ trợ |
+| Rocky Linux, AlmaLinux | Bản miễn phí, dựng lại từ mã nguồn của RHEL, dùng y như RHEL |
+| Fedora | Bản cộng đồng, ra bản mới nhanh, thử tính năng mới trước khi đưa vào RHEL |
+
+Họ này đóng phần mềm thành file `.rpm` (thay cho `.deb`). Công cụ cấp cao là **dnf** (thay cho `apt`), công cụ cấp thấp là **rpm** (thay cho `dpkg`). Gói, kho, phụ thuộc vẫn là các khái niệm ở [bài mở rộng 1](/bai/apt-va-dpkg).
+
 ## Bảng đối chiếu nhanh
 
 Nếu đã học [apt và dpkg](/bai/apt-va-dpkg), phần lớn bài này chỉ là "đổi tên lệnh":

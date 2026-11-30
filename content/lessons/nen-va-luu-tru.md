@@ -56,6 +56,8 @@ tree
 2 directories, 6 files
 ```
 
+Dòng `for f in f1.txt f2.txt f3.docx; do seq 1 2000 > $f; done` là một **vòng lặp**: lần lượt gán từng tên file vào biến `f`, mỗi lần chạy `seq 1 2000 > $f` để ghi các số 1 tới 2000 vào file đó (`$f` là giá trị của biến). Vòng lặp học kỹ ở [bài mở rộng 12](/bai/bash-vong-lap).
+
 ## gzip: nén từng file
 
 ```text

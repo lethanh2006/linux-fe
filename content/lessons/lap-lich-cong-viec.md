@@ -29,6 +29,14 @@ quiz:
     explain: "Timer kích hoạt một service, nên có `systemctl status`, `journalctl -u`, giới hạn tài nguyên… như mọi dịch vụ. `Persistent=true` chạy bù nếu máy đang tắt đúng giờ hẹn."
 ---
 
+Nhiều việc phải chạy đúng giờ mà không cần ai ngồi gõ: sao lưu lúc 2 giờ sáng, dọn log hằng tuần, kiểm tra dịch vụ mỗi 5 phút. Linux có ba cách hẹn giờ:
+
+| Cách | Dùng khi |
+|---|---|
+| cron | Lặp lại theo lịch: mỗi ngày, mỗi tuần, mỗi 5 phút |
+| at | Chạy **một lần** vào lúc nào đó |
+| systemd timer | Lặp lại theo lịch như cron, nhưng có log trong `journalctl` và chạy bù được nếu máy tắt đúng giờ hẹn |
+
 ## cron: chạy việc định kỳ
 
 **cron** là dịch vụ chạy nền, mỗi phút đọc các bảng lịch (crontab) và chạy những lệnh đến giờ. Có sẵn trên hầu hết máy Linux (gói `cron` trên Ubuntu).

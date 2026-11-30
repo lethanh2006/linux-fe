@@ -3,7 +3,10 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import GithubSlugger from "github-slugger";
 import matter from "gray-matter";
+import { COMMAND_OPTIONS, COMMANDS, NOT_COMMANDS, OPERATORS } from "@/content/commands";
 import { CURRICULUM, type LessonOutline, type ModuleOutline } from "@/content/curriculum";
+import { addCommandNotes } from "@/lib/command-notes";
+import { buildConcepts, type InlineLink } from "@/lib/glossary";
 
 const LESSON_DIR = path.join(process.cwd(), "content", "lessons");
 /** Tóm tắt từng chặng: content/review/<slug-chặng>.md */
@@ -46,6 +49,8 @@ export type Lesson = LessonEntry & {
   front: LessonFront;
   body: string;
   headings: Heading[];
+  /** Thuật ngữ cần gắn link khi gặp lần đầu trong thân bài. */
+  links: InlineLink[];
 };
 
 function readLessonFile(slug: string) {
@@ -122,7 +127,25 @@ export function getLesson(slug: string): Lesson | null {
   if (!entry) return null;
   const file = readLessonFile(slug);
   if (!file) return null;
-  return { ...entry, front: file.front, body: file.body, headings: extractHeadings(file.body) };
+  const order = lessonOrder();
+  const { block, inline } = buildConcepts(slug, file.body, order);
+  const body = block + addCommandNotes(file.body, slug, DICTIONARY, order).body;
+  return { ...entry, front: file.front, body, headings: extractHeadings(body), links: inline };
+}
+
+/** Thứ tự các bài trong lộ trình, kèm nhãn hiển thị ("Bài 24", "Mở rộng 16"). */
+export function lessonOrder() {
+  return getEntries().map((entry) => ({ slug: entry.slug, label: entry.label }));
+}
+
+const DICTIONARY = { commands: COMMANDS, options: COMMAND_OPTIONS, operators: OPERATORS, ignore: NOT_COMMANDS };
+
+/**
+ * Giải thích từng chữ trong các khối lệnh của một trang không phải bài học (Ôn tập, tóm tắt chặng).
+ * `after`: trang nằm ngay sau bài này, để ghi đúng "đã học" hay "học kỹ ở bài sau".
+ */
+export function explainCommands(body: string, after?: string) {
+  return addCommandNotes(body, null, DICTIONARY, lessonOrder(), after).body;
 }
 
 export function getNeighbours(slug: string) {

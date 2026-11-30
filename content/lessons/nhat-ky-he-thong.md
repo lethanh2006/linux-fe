@@ -27,6 +27,10 @@ quiz:
 
 > Kết quả trong bài lấy từ Ubuntu 24.04.
 
+## Log là gì
+
+**Log** (nhật ký) là các dòng chữ chương trình ghi lại việc nó làm: lúc nào bật, ai đăng nhập, lỗi gì xảy ra. Mỗi dòng thường có thời gian, tên máy, chương trình nào ghi (kèm PID) và nội dung. Dịch vụ không chạy, máy chậm, nghi bị tấn công: việc đầu tiên luôn là đọc log.
+
 ## Hai hệ thống log trên Linux
 
 | | systemd-journald | rsyslog |

@@ -27,6 +27,10 @@ quiz:
 
 > Bài này đi theo video TITV bài 25. Kết quả trong bài lấy từ một máy Ubuntu 24.04 có 2 CPU, 2 GB RAM, ổ 12 GB; máy bạn sẽ ra số khác.
 
+Bài này xem cấu hình và tình trạng của máy bằng lệnh: RAM, CPU, kernel, ổ đĩa, tiến trình, tên máy, địa chỉ IP.
+
+Nhiều thông tin nằm trong thư mục **`/proc`** ([bài 6](/bai/cay-thu-muc)): thư mục ảo do kernel tạo ra lúc máy chạy, không nằm trên ổ đĩa. Đọc một file trong đó, ví dụ `/proc/meminfo`, là kernel viết ra thông tin mới nhất ngay lúc đó.
+
 ## RAM
 
 ### /proc/meminfo

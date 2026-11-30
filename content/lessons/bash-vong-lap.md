@@ -25,6 +25,14 @@ quiz:
     explain: "`for ... in $(cat file)` tách theo mọi khoảng trắng, không theo dòng. `while IFS= read -r` đọc nguyên từng dòng, giữ cả dấu cách đầu dòng và dấu `\\`."
 ---
 
+**Vòng lặp** chạy một đoạn lệnh nhiều lần: với từng file trong thư mục, từng dòng của file, hoặc chừng nào điều kiện còn đúng. Bash có ba loại:
+
+| Vòng lặp | Lặp khi nào |
+|---|---|
+| `for` | Lần lượt với từng phần tử của một danh sách |
+| `while` | Chừng nào điều kiện còn đúng |
+| `until` | Tới khi điều kiện đúng thì dừng |
+
 ## for: lặp qua một danh sách
 
 ```bash
