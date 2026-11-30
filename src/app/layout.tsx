@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Geist_Mono } from "next/font/google";
+import { ChatWidget } from "@/components/chat-widget";
 import { SiteHeader } from "@/components/site-header";
 import { THEME_COLORS, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -44,6 +45,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="mt-auto border-t border-border py-6 text-center text-xs text-muted">
           Khung bài theo chuẩn LPIC-1 (101-500, 102-500) · Video: playlist “LPI1 – Tự học Linux cơ bản” của TITV
         </footer>
+        {/* Trợ lý hỏi đáp chỉ hiện khi máy chủ có khoá Gemini. */}
+        {process.env.GEMINI_API_KEY ? <ChatWidget /> : null}
       </body>
     </html>
   );

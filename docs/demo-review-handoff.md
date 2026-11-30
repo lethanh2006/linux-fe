@@ -159,3 +159,19 @@ Người dùng yêu cầu: trong Ôn tập, mỗi chặng có lại khối "Th�
 - **Kết quả chạy thật:**
   - Chạy trong container `linux-lab`; mạng và khởi động lấy từ kết quả máy ảo đã có trong bài.
   - Không dùng tên tài khoản, tên máy thật của người dùng.
+
+## Trợ lý hỏi đáp (30/11)
+
+Người dùng muốn một chatbot góc dưới phải, trả lời sát nội dung web, dùng API miễn phí (Gemini) và chỉ một mình họ dùng. Claude đã làm:
+
+- **Code:**
+  - `src/lib/chat-search.ts`: tìm kiếm, phần thuần, có test.
+  - `src/lib/chat-knowledge.ts`: gom nội dung.
+  - `src/lib/gemini.ts`: gọi REST và đọc luồng SSE.
+  - `src/lib/chat-agent.ts`: lời dặn cho Gemini, công cụ `tim_trong_web`, chuyển mô hình.
+  - `src/app/tro-ly/hoi/route.ts`.
+  - `src/components/chat-widget.tsx`, `chat-markdown.tsx`.
+  - `.chat-body` trong `globals.css`.
+- **Biến môi trường** (Vercel production, Secret): `GEMINI_API_KEY`, `CHAT_PASSCODE`. Ở máy mình để trong `.env.local` (không commit).
+- **Khi sửa nội dung:** trợ lý tự đọc lại `content/` khi deploy, không cần làm gì thêm.
+- **Lưu ý về `next dev`:** khi chạy bằng `next dev`, agent-browser thấy trang không hydrate (nút không bấm được); bản `next build` + `next start` thì bình thường. Nếu sửa CSS mà không thấy đổi, xoá `.next/dev` rồi chạy lại.

@@ -67,14 +67,30 @@ Hai bộ dữ liệu giúp người học hiểu từng chữ, kể cả khi bà
 
 Mỗi chặng có thể có một file `content/review/<slug-chặng>.md` (slug lấy trong `src/content/curriculum.ts`). Có file thì trang `/tom-tat/<slug>` được tạo, và link "Tóm tắt chặng" hiện ở lộ trình, ở danh sách bài bên trái và ở cuối bài cuối chặng. `pnpm check` kiểm tra tên file, link bài học, bảng và khối code của các file này.
 
+## Trợ lý hỏi đáp
+
+Khung chat góc dưới phải, chỉ hiện khi có `GEMINI_API_KEY`. Lần đầu phải nhập mã truy cập (`CHAT_PASSCODE`); trình duyệt nhớ mã và lịch sử trò chuyện trong localStorage.
+
+- **Tìm nội dung** (`src/lib/chat-search.ts`, `src/lib/chat-knowledge.ts`): các trang được chia thành từng mục theo tiêu đề ## và ###, gồm bài học, tóm tắt chặng, Ôn tập, thuật ngữ và từ điển lệnh. Tìm theo từ khoá (BM25), bỏ dấu tiếng Việt khi so, có tính cặp hai tiếng liền nhau. Nội dung đọc thẳng từ `content/`, nên bài mới tự có mặt sau mỗi lần deploy.
+- **Trả lời** (`src/lib/chat-agent.ts`, `src/app/tro-ly/hoi/route.ts`):
+  - Câu hỏi được gửi tới Gemini cùng 6 đoạn tìm sẵn.
+  - Gemini được tự gọi công cụ `tim_trong_web` thêm tối đa 2 lần rồi mới trả lời.
+  - Câu trả lời gửi về từng phần, mỗi dòng một sự kiện JSON. Gemini được dặn trả lời theo kiểu của web: bảng `| Phần | Ý nghĩa |`, khung `nho`, link bài.
+- **Mô hình:** dùng `gemini-flash-latest`. Mô hình này lỗi 503/429 hoặc không trả lời trong 10 giây thì chuyển sang `gemini-flash-lite-latest`, và để mô hình chính nghỉ 5 phút.
+- **Gói miễn phí của Gemini:** Google có thể dùng câu hỏi để cải thiện sản phẩm. Đừng dán mật khẩu, khoá bí mật vào chatbot.
+- **Test:** `scripts/chat-search.test.mjs`.
+
 ## Biến môi trường
 
 | Biến | Ý nghĩa |
 |---|---|
 | `API_INTERNAL_URL` | URL backend, có `/api` ở cuối. Ở máy mình: `http://localhost:4001/api` |
+| `GEMINI_API_KEY` | Khoá Gemini API (aistudio.google.com). Không có thì không hiện khung chat |
+| `CHAT_PASSCODE` | Mã truy cập trợ lý |
+| `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | Không bắt buộc: đổi mô hình chính và mô hình dự phòng |
 
 ## Deploy
 
 Vercel project `linux-fe` → https://linux-fe.vercel.app (push lên `master` là tự deploy).
 
-Biến môi trường trên Vercel: `API_INTERNAL_URL=https://linux-be.vercel.app/api`.
+Biến môi trường trên Vercel: `API_INTERNAL_URL=https://linux-be.vercel.app/api`, `GEMINI_API_KEY`, `CHAT_PASSCODE` (Secret, Production).
