@@ -111,3 +111,28 @@ Người dùng nói không cần kịch bản demo, chỉ cần **tóm tắt ki�
   - thẻ "Xong chặng N" ở cuối bài cuối chặng;
   - mục "Tóm tắt" trên thanh menu.
 - **Kiểm tra:** `pnpm check` (tên file phải trùng slug chặng), `pnpm test`, `pnpm lint`, `pnpm build` đều qua.
+
+## Giải thích khái niệm và từng chữ trong lệnh (30/11)
+
+Người dùng yêu cầu: khái niệm phải được giải thích trước khi dùng, và mỗi chữ trong một câu lệnh phải hiểu được. Chữ đã học ở bài trước thì gắn link về bài đó, chưa học thì giải thích ngay. Claude đã làm (commit 2805a0b):
+
+- **Bộ thuật ngữ** `src/content/glossary.ts`, logic ở `src/lib/glossary.ts`:
+  - Đầu mỗi bài có mục "Khái niệm trong bài", chia ba nhóm: khái niệm mới, khái niệm học ở bài sau, khái niệm đã học (nhóm cuối thu gọn).
+  - Lần đầu một thuật ngữ xuất hiện thì có link kèm chú thích khi rê chuột.
+  - Có trang `/thuat-ngu` và mục "Thuật ngữ" trên menu.
+- **Từ điển lệnh** `src/content/commands.ts`, logic ở `src/lib/command-notes.ts`:
+  - Dưới mỗi khối bash, chữ nào bài chưa giải thích thì tự thêm một dòng vào bảng `| Phần | Ý nghĩa |`. "Chữ" ở đây gồm tên lệnh, lệnh con, tuỳ chọn và ký hiệu shell.
+  - Mỗi dòng có link về bài đã dạy chữ đó.
+  - Áp dụng cho bài học, trang Ôn tập và trang tóm tắt chặng.
+- **Kiểm tra:**
+  - `pnpm check` báo lỗi nếu có chữ chưa được giải thích. Cách sửa: giải thích trong bài, hoặc thêm một dòng vào `commands.ts`.
+  - Bước kiểm tra này cũng soát `taught` trong cả hai bộ dữ liệu.
+  - Phần này cần Node 22.18 trở lên; Node cũ hơn thì bỏ qua và in cảnh báo.
+  - Test ở `scripts/command-notes.test.mjs`.
+- **Nội dung đã sửa:**
+  - Ôn tập: mọi lệnh có bảng tách từng phần, có cột "Học ở".
+  - Bài Mở rộng 16: viết lại phần mở đầu (dịch vụ, systemd, systemctl, unit).
+  - Thêm phần mở đầu cho 17 bài đang vào thẳng lệnh.
+- **Lưu ý khi viết bài mới:**
+  - Lệnh mới thì thêm vào `commands.ts`, có `taught` trỏ về bài dạy nó.
+  - Thuật ngữ mới thì thêm vào `glossary.ts`.
