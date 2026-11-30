@@ -128,8 +128,12 @@ drwxr-xr-x hocvien/hocvien   0 2026-11-30 21:15 du-an/
 **Đọc một dòng:**
 
 ```minhhoa
--rw-r--r--   hocvien/hocvien   3893      2026-11-30 21:15   du-an/so.txt
-└ loại, quyền └ chủ/nhóm         └ số byte  └ ngày giờ sửa       └ tên trong gói
+-rw-r--r--  hocvien/hocvien  3893  2026-11-30 21:15  du-an/so.txt
+│           │                │     │                 └─ tên trong gói
+│           │                │     └─ ngày giờ sửa
+│           │                └─ số byte
+│           └─ chủ/nhóm
+└─ loại file, quyền
 ```
 
 `-t` luôn nên chạy trước khi giải nén một gói lạ, để biết nó sẽ bung ra những gì, vào đâu.
@@ -303,7 +307,16 @@ root : x : 0 : 0 : root : /root : /bin/bash
 **Đường đi của dữ liệu:**
 
 ```minhhoa
-/etc/passwd ──> cut -d : -f 1,7 ──(mọi dòng, mỗi dòng 2 cột)──> | ──> head -3 ──> 3 dòng đầu
+/etc/passwd
+   │  mọi dòng, mỗi dòng 7 cột
+   ▼
+cut -d : -f 1,7      giữ cột 1 và cột 7
+   │  mọi dòng, mỗi dòng còn 2 cột
+   ▼  (đi qua dấu |)
+head -3              chỉ lấy 3 dòng đầu
+   │
+   ▼
+màn hình
 ```
 
 ```nho

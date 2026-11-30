@@ -52,8 +52,10 @@ Tạo file `app.log` có 3 dòng, giống một file nhật ký nhỏ. Lệnh kh
 **Lệnh có hai nửa:**
 
 ```minhhoa
-printf '...'            > app.log
-└─ tạo ra 3 dòng chữ    └─ ghi 3 dòng đó vào file app.log, không in ra màn hình
+printf '...'          > app.log
+│                     └─ ghi 3 dòng đó vào file app.log
+│                        (không in ra màn hình)
+└─ tạo ra 3 dòng chữ
 ```
 
 Xem nội dung file vừa tạo:
@@ -320,7 +322,8 @@ ls: cannot access '/khongco': No such file or directory
 `2>` chỉ bắt đường số 2 và đưa vào file:
 
 ```minhhoa
-ls /khongco ──lỗi (đường 2)──> 2> ──> loi.txt     (màn hình không hiện gì)
+ls /khongco ──lỗi (đường 2)──> 2> ──> loi.txt
+màn hình: không hiện gì
 ```
 
 **`>` khác `2>`:** `>` chỉ đổi hướng đường số 1 (kết quả). Lỗi đi đường số 2 nên vẫn hiện ra màn hình, còn file `ra.txt` rỗng:
