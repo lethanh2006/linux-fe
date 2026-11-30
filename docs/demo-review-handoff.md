@@ -136,3 +136,26 @@ Người dùng yêu cầu: khái niệm phải được giải thích trước k
 - **Lưu ý khi viết bài mới:**
   - Lệnh mới thì thêm vào `commands.ts`, có `taught` trỏ về bài dạy nó.
   - Thuật ngữ mới thì thêm vào `glossary.ts`.
+
+## Ôn tập: "Thử nhanh từng chặng" (30/11)
+
+Người dùng yêu cầu: trong Ôn tập, mỗi chặng có lại khối "Thử nhanh" của trang tóm tắt, và bên dưới giải thích chi tiết từng chữ, kèm link bài học, ví dụ, kết quả thật, "Cần nhớ" và lệnh nào học kỹ hay biết qua. Claude đã làm:
+
+- **Trang** `/on-tap/<slug-chặng>` (`src/app/on-tap/[chang]/page.tsx`). Ôn tập có hai thẻ: "Câu hỏi trong note" và "Thử nhanh từng chặng". Trang tóm tắt chặng có link sang.
+- **Khối lệnh** được đọc thẳng từ mục `## Thử nhanh` của `content/review/<slug>.md` lúc dựng trang, nên luôn giống hệt trang tóm tắt.
+- **Phần giải thích** nằm ở `content/on-tap/<slug>.md`:
+  - Mỗi dòng lệnh có một mục `## N. \`nguyên dòng lệnh\``.
+  - Mỗi mục có bảng `| Phần | Ý nghĩa | Học ở |`: mỗi chữ một hàng, cột "Học ở" ghi link dạng `[Bài 14](/bai/lenh-grep)` hoặc `[MR15](/bai/tien-trinh)`.
+  - Sau bảng là kết quả thật, cách đọc kết quả, so sánh và lưu ý, rồi tới khung ```` ```nho ```` (Cần nhớ).
+  - Cuối trang là "Tóm tắt chặng" và "Học kỹ hay biết qua".
+- **Hai loại khối mới** (`src/components/code-block.tsx`):
+  - ```` ```minhhoa ````: hình vẽ bằng chữ, nhãn "Minh hoạ". Mỗi dòng nên dưới 72 ký tự để không tràn khung.
+  - ```` ```nho ````: khung xanh "Cần nhớ".
+- **`pnpm check` sẽ báo lỗi** trong ba trường hợp. Sửa một dòng trong khối Thử nhanh của trang tóm tắt thì phải sửa luôn mục tương ứng trong `content/on-tap/<slug>.md`.
+  - Một dòng của khối Thử nhanh chưa có mục giải thích.
+  - Một chữ trong dòng chưa có hàng trong bảng "Phần".
+  - Link "Bài N"/"MRn" trỏ sai bài.
+- **Test:** `scripts/quick-try.test.mjs`.
+- **Kết quả chạy thật:**
+  - Chạy trong container `linux-lab`; mạng và khởi động lấy từ kết quả máy ảo đã có trong bài.
+  - Không dùng tên tài khoản, tên máy thật của người dùng.

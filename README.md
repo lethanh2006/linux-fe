@@ -25,6 +25,7 @@ Bài học đọc thẳng từ file, nên không có backend vẫn xem được 
 | `/tra-cuu` | Tìm lệnh đã được giải thích ở bài nào |
 | `/tom-tat`, `/tom-tat/<chặng>` | Tóm tắt từng chặng (cả 13 chặng): ý chính, bảng lệnh của từng bài, khối lệnh để chạy thử |
 | `/on-tap` | Trả lời các câu hỏi ôn tập; mỗi lệnh tách từng phần, kèm cột "Học ở" dẫn về bài đã dạy |
+| `/on-tap/<chặng>` | Khối "Thử nhanh" của chặng (chép từ trang tóm tắt), mỗi lệnh giải thích từng chữ kèm link bài, kết quả thật, ví dụ, khung "Cần nhớ" (`content/on-tap/<chặng>.md`) |
 | `/thuat-ngu` | Bộ thuật ngữ: nghĩa ngắn của từng khái niệm và bài dạy nó |
 | `/tien-do` | Mã học viên, khôi phục tiến độ từ máy khác, điểm từng bài |
 | `/nguon` | Các nguồn dùng để soạn bài và để học thêm |
