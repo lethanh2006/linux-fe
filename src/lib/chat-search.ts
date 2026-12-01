@@ -7,7 +7,8 @@ import GithubSlugger from "github-slugger";
  * một đoạn, có link tới đúng mục đó. Câu hỏi được so với các đoạn theo từ khoá (thuật toán BM25):
  * - bỏ dấu tiếng Việt khi so, nên gõ "doi nhom so huu" vẫn ra "đổi nhóm sở hữu";
  * - mỗi cặp hai tiếng liền nhau ("so huu", "phan quyen") cũng là một từ khoá, để ưu tiên đoạn có đúng cụm;
- * - tên lệnh, tuỳ chọn, đường dẫn (`chmod`, `-R`, `g+w`, `/etc/passwd`) giữ nguyên làm một từ khoá;
+ * - tên lệnh, tuỳ chọn, đường dẫn (`chmod`, `-R`, `g+w`, `/etc/passwd`) và ký hiệu shell (`>>`, `2>&1`, `|`)
+ *   giữ nguyên làm một từ khoá;
  * - tiêu đề của mục được tính hai lần.
  *
  * File này không import gì ngoài github-slugger, để test chạy thẳng được bằng node.
@@ -37,7 +38,8 @@ const STOP = new Set(
   "la cua va cac cho de thi co khong mot nhung duoc trong the nao gi lam sao voi nay do khi ve tu ra vao bang hay hoac neu se da dang rat cung nhu ma minh toi ban oi a nhe vay".split(" "),
 );
 
-const WORD = /(?:--?|\/)?[a-z0-9][a-z0-9_+\-./]*/g;
+/** Một chữ: ký hiệu shell (`>`, `>>`, `2>&1`, `|`, `&&`), hoặc chữ, số, tên lệnh, tuỳ chọn, đường dẫn. */
+const WORD = /\d?(?:>>|<<|>|<|\|\||\||&&|&)(?:&\d)?|(?:--?|\/)?[a-z0-9][a-z0-9_+\-./]*/g;
 
 /**
  * Tách chữ thành từ khoá. Giữ nguyên tên lệnh, tuỳ chọn, đường dẫn và tách thêm các phần bên trong
@@ -73,11 +75,19 @@ export type ChatIndex = {
   frequency: Map<string, number>;
 };
 
+/** Trong dòng bảng Markdown, dấu | không có \\ phía trước chỉ là chỗ ngăn cột: bỏ đi trước khi tách chữ. */
+function withoutTableBars(text: string) {
+  return text
+    .split("\n")
+    .map((line) => (line.trimStart().startsWith("|") ? line.replace(/(?<!\\)\|/g, " ") : line))
+    .join("\n");
+}
+
 export function buildIndex(docs: ChatDoc[]): ChatIndex {
   const terms = docs.map((doc) => {
     const counts = new Map<string, number>();
     const title = tokenize(doc.title);
-    for (const term of [...title, ...title, ...tokenize(doc.text)]) counts.set(term, (counts.get(term) ?? 0) + 1);
+    for (const term of [...title, ...title, ...tokenize(withoutTableBars(doc.text))]) counts.set(term, (counts.get(term) ?? 0) + 1);
     return counts;
   });
   const lengths = terms.map((counts) => [...counts.values()].reduce((a, b) => a + b, 0));

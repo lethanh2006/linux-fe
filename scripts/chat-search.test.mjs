@@ -16,6 +16,17 @@ test('commands, options and paths stay whole; adjacent words also form pairs', (
   assert.ok(!tokenize('lệnh của file').includes('cua'), 'stop words dropped');
 });
 
+test('shell symbols are words too, but table column bars are not', () => {
+  const tokens = tokenize('ls x 2>&1 >> f && cat f | wc -l');
+  for (const t of ['2>&1', '>>', '&&', '|']) assert.ok(tokens.includes(t), t);
+  const index = buildIndex([
+    { label: 'T', title: 'Bảng', url: '/t', text: '| Ký hiệu | Nghĩa |\n|---|---|\n| `>` | ghi đè |' },
+    { label: 'P', title: 'Ống', url: '/p', text: 'cat app.log | wc -l' },
+  ]);
+  assert.equal(search(index, 'dấu | dùng làm gì')[0].label, 'P');
+  assert.equal(search(index, 'khác nhau giữa > và >>')[0].label, 'T');
+});
+
 test('search ranks the section that matches best, at most perPage per page', () => {
   const docs = [
     { label: 'A', title: 'Bài 31 › chmod', url: '/bai/q#chmod', text: 'chmod đổi quyền đọc ghi chạy của file' },

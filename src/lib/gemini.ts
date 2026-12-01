@@ -38,7 +38,7 @@ const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
  * Mô hình quá tải có khi giữ kết nối mấy phút mà không trả lời. Chờ câu trả lời đầu tiên tối đa
  * FIRST_REPLY_MS, giữa hai phần liên tiếp tối đa SILENCE_MS; quá thì coi như lỗi 504 (để chuyển mô hình).
  */
-const FIRST_REPLY_MS = 10_000;
+const FIRST_REPLY_MS = 6_000;
 const SILENCE_MS = 30_000;
 
 export async function* streamGenerate(
