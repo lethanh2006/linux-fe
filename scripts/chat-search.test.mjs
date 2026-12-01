@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildIndex, fold, search, splitSections, tokenize } from '../src/lib/chat-search.ts';
+import { buildIndex, fold, search, splitSections, stripFiller, tokenize } from '../src/lib/chat-search.ts';
 import { takeSseData } from '../src/lib/sse.ts';
 
 test('Vietnamese is matched without accents', () => {
@@ -61,4 +61,13 @@ test('SSE data is taken event by event, keeping the unfinished tail', () => {
   const { data, rest } = takeSseData('data: {"a":1}\r\n\r\ndata: {"b":2}\n\ndata: {"c"');
   assert.deepEqual(data, ['{"a":1}', '{"b":2}']);
   assert.equal(rest, 'data: {"c"');
+});
+
+test('generic question phrases do not drive the search', () => {
+  assert.equal(stripFiller('Khác nhau giữa > và >> là gì').trim().replace(/\s+/g, ' '), 'giua > va >>');
+  const index = buildIndex([
+    { label: 'A', title: 'Hai lệnh khác nhau', url: '/a', text: 'khác nhau giải thích nhiều thứ không liên quan' },
+    { label: 'B', title: 'Chuyển hướng', url: '/b', text: '`>>` ghi thêm xuống cuối file, `>` ghi đè' },
+  ]);
+  assert.equal(search(index, 'khác nhau giữa > và >> là gì')[0].label, 'B');
 });

@@ -98,7 +98,7 @@ type Context = {
   /** Gọi khi mô hình tự tìm được các đoạn: ghi lại làm link nguồn. */
   remember: (docs: ChatDoc[], count: number) => void;
   /** Đã gửi chữ nào của câu trả lời về trình duyệt chưa (đã gửi thì không chuyển mô hình được nữa). */
-  state: { wrote: boolean };
+  state: { wrote: boolean; answer: string };
 };
 
 /** Một lượt trả lời với một mô hình: hỏi, cho mô hình tự tìm thêm nếu cần, gửi câu trả lời về từng phần. */
@@ -122,6 +122,7 @@ async function converse(contents: GeminiContent[], ctx: Context) {
         parts.push(part);
         if (part.text && !part.thought) {
           ctx.state.wrote = true;
+          ctx.state.answer += part.text;
           ctx.send({ type: "text", text: part.text });
         }
       }
@@ -150,6 +151,25 @@ async function converse(contents: GeminiContent[], ctx: Context) {
     });
     turns.push({ role: "user", parts: replies });
   }
+}
+
+/**
+ * Nhãn nguồn hiện dưới câu trả lời: các bài mà câu trả lời thật sự dẫn link tới. Câu trả lời không có
+ * link nào thì lấy các đoạn tìm được (đã xếp theo độ hợp).
+ */
+function pickSources(answer: string, found: Map<string, { label: string; url: string }>) {
+  const index = getChatIndex();
+  const labelOf = (url: string) =>
+    found.get(url)?.label ??
+    index.docs.find((doc) => doc.url === url)?.label ??
+    index.docs.find((doc) => doc.url.split("#")[0] === url.split("#")[0])?.label;
+  const cited = new Map<string, { label: string; url: string }>();
+  for (const match of answer.matchAll(/\]\((\/[^)\s]+)\)/g)) {
+    const url = decodeURI(match[1]);
+    const label = labelOf(url);
+    if (label && !cited.has(url)) cited.set(url, { label, url });
+  }
+  return [...(cited.size ? cited : found).values()].slice(0, 4);
 }
 
 export async function runAssistant({
@@ -184,10 +204,10 @@ export async function runAssistant({
 
   const models = modelOrder();
   for (const [i, model] of models.entries()) {
-    const state = { wrote: false };
+    const state = { wrote: false, answer: "" };
     try {
       await converse(start, { model, apiKey, question, send, signal, remember, state });
-      send({ type: "sources", items: [...sources.values()].slice(0, 4) });
+      send({ type: "sources", items: pickSources(state.answer, sources) });
       return;
     } catch (error) {
       if (signal?.aborted || state.wrote || !canFallBack(error) || i === models.length - 1) throw error;

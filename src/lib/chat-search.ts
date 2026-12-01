@@ -35,8 +35,16 @@ export function fold(text: string): string {
 
 /** Các tiếng quá phổ biến, không giúp phân biệt đoạn nào liên quan. */
 const STOP = new Set(
-  "la cua va cac cho de thi co khong mot nhung duoc trong the nao gi lam sao voi nay do khi ve tu ra vao bang hay hoac neu se da dang rat cung nhu ma minh toi ban oi a nhe vay".split(" "),
+  "la cua va cac cho de thi co khong mot nhung duoc trong the nao gi lam sao voi nay do khi ve tu ra vao bang hay hoac neu se da dang rat cung nhu ma minh toi ban oi a nhe vay giua".split(" "),
 );
+
+/** Cụm hỏi chung chung ("khác nhau giữa", "giải thích", "làm sao"): không nói gì về nội dung cần tìm. */
+const FILLER = /\b(?:giai thich|khac nhau|khac gi|nghia la gi|nghia la|la gi|lam sao|lam the nao|nhu the nao|the nao|dung de lam gi|tung chu|giup minh|cho minh)\b/g;
+
+/** Chữ thường, bỏ dấu, bỏ các cụm hỏi chung chung: chỉ để đọc câu hỏi, không áp cho nội dung bài. */
+export function stripFiller(question: string): string {
+  return fold(question).replace(FILLER, " ");
+}
 
 /** Một chữ: ký hiệu shell (`>`, `>>`, `2>&1`, `|`, `&&`), hoặc chữ, số, tên lệnh, tuỳ chọn, đường dẫn. */
 const WORD = /\d?(?:>>|<<|>|<|\|\||\||&&|&)(?:&\d)?|(?:--?|\/)?[a-z0-9][a-z0-9_+\-./]*/g;
@@ -105,7 +113,7 @@ export function search(index: ChatIndex, query: string, limit = 6, perPage = 3):
   const k1 = 1.2;
   const b = 0.75;
   const total = index.docs.length;
-  const wanted = [...new Set(tokenize(query))];
+  const wanted = [...new Set(tokenize(stripFiller(query)))];
   if (!wanted.length) return [];
   const scored: { doc: ChatDoc; score: number }[] = [];
   index.terms.forEach((counts, i) => {
