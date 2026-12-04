@@ -9,7 +9,7 @@ import { getQuickTryModules } from "@/lib/quick-try";
 
 export const metadata: Metadata = {
   title: "Ôn tập",
-  description: "Trả lời các câu hỏi ôn tập: lệnh của bài lab Nginx, Nginx chạy trên Linux thế nào, Docker, Kubernetes, systemd, đường dẫn và phân quyền.",
+  description: "Trả lời các câu hỏi ôn tập: lệnh của bài lab Nginx, Nginx chạy trên Linux thế nào, Docker, Kubernetes, systemd, đường dẫn và phân quyền, khởi động máy, shell, script, cây thư mục, swap và filesystem.",
 };
 
 export default function OnTapPage() {
@@ -41,7 +41,7 @@ export default function OnTapPage() {
         <header className="border-b border-border pb-6">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Ôn tập</h1>
           <p className="mt-3 text-muted">
-            Trả lời các câu hỏi trong note: lệnh của bài lab Nginx, Nginx chạy trên Linux thế nào và khác Docker ra sao, Docker Compose, node và Pod trong Kubernetes, systemd, đổi đường dẫn và phân quyền.
+            Trả lời các câu hỏi trong note: lệnh của bài lab Nginx, Nginx chạy trên Linux thế nào và khác Docker ra sao, Docker Compose, node và Pod trong Kubernetes, systemd, đổi đường dẫn và phân quyền (câu 1–15); máy khởi động thế nào, kernel và shell, chạy script, các thư mục /etc, /dev, /tmp, /usr/local, swap, loại file và filesystem (câu 16–29).
           </p>
         </header>
         <Markdown source={body} links={inline} />
