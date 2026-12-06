@@ -1400,11 +1400,96 @@ Mỗi dòng là `địa-chỉ-IP  tên`. `127.0.0.1` và `127.0.1.1` đều là 
 
 DNS (Domain Name System, hệ thống phân giải tên miền) là các máy chủ trên mạng đổi tên miền thành IP. Thứ tự tra ghi ở dòng `hosts:` trong `/etc/nsswitch.conf`: `files` (`/etc/hosts`) đứng trước `dns` ([MR25](/bai/dns-phia-may-khach)). Vì vậy thêm một dòng vào `/etc/hosts` là cách nhanh để trỏ một tên miền về máy mình khi thử web.
 
+### Vì sao /etc/hosts giống DNS (note)
+
+Giống vì **cùng làm một việc**: đổi tên ra địa chỉ IP. Và giống không phải tình cờ: **`/etc/hosts` có trước, DNS được làm ra để thay nó.** RFC 1034, tài liệu gốc của DNS (năm 1987), kể lại: thời mạng ARPANET, tên và IP của **mọi máy** nằm trong **một file chung** tên `HOSTS.TXT`, do một trung tâm (NIC) giữ, máy nào cũng tải file đó về. Mạng lớn nhanh thì cách này hỏng:
+
+| Vấn đề của một file chung | RFC 1034 viết |
+|---|---|
+| Mỗi lần có bản mới, mọi máy tải lại cả file: lượng tải tăng theo **bình phương** số máy | "proportional to the square of the number of hosts in the network" |
+| Muốn đổi một tên phải chờ trung tâm sửa file | "had to wait for the NIC to change HOSTS.TXT" |
+| Các tổ chức muốn tự đặt tên theo cấu trúc của mình | "wanted some local structure on the name space" |
+
+DNS sửa cả ba bằng cách **chia nhỏ cuốn danh bạ**: tên xếp thành cây theo tổ chức, mỗi tổ chức tự giữ phần tên của mình trên máy chủ của mình, máy nào cần thì đi hỏi. File `/etc/hosts` vẫn ở lại trên mọi máy, nhưng chỉ còn lo **chuyện của chính máy đó**: tên máy (`thanhle → 127.0.1.1` ở trên), hoặc trỏ tạm một tên miền khi thử.
+
+### DNS là gì (note)
+
+**DNS** là danh bạ đổi tên miền ra IP **của cả Internet**, không nằm trên một máy nào mà chia cho rất nhiều máy chủ. RFC 1034 chia DNS thành ba phần:
+
+| Phần (RFC 1034) | Nghĩa | Ví dụ |
+|---|---|---|
+| Không gian tên dạng cây (domain name space) | Tên đọc từ phải sang trái, từ gốc xuống: gốc `.`, rồi `com`, rồi `example.com`, rồi `www.example.com` | `www.example.com` |
+| Máy chủ tên (name server) | Máy chủ giữ thông tin của một phần cây và trả lời câu hỏi về phần đó | Máy chủ của `example.com` biết IP của `www.example.com` |
+| Bộ phân giải (resolver) | Chương trình đi hỏi các máy chủ tên thay cho chương trình của bạn, rồi nhớ kết quả một lúc | Trên Ubuntu: `systemd-resolved` ở `127.0.0.53`; rồi tới máy chủ DNS của router nhà, của nhà mạng ([MR25](/bai/dns-phia-may-khach), [NW12](/bai/dns-nat)) |
+
+### Thử: /etc/hosts đứng trước DNS
+
+Máy ảo Ubuntu 24.04. Tra tên `example.com` khi `/etc/hosts` chưa có tên này:
+
+```text
+$ grep ^hosts /etc/nsswitch.conf
+hosts:          files dns
+$ getent hosts example.com
+2606:4700:10::ac42:93f3 example.com
+2606:4700:10::6814:179a example.com
+$ curl -s http://example.com/ | grep -o "<title>.*</title>"
+<title>Example Domain</title>
+```
+
+| Phần | Ý nghĩa | Học ở |
+|---|---|---|
+| `grep ^hosts /etc/nsswitch.conf` | Dòng quy định thứ tự tra tên: `files` (`/etc/hosts`) trước, `dns` sau | [MR25](/bai/dns-phia-may-khach) |
+| `getent hosts example.com` | Tra tên **theo đúng thứ tự đó**, như `ping`, `curl` vẫn làm. `/etc/hosts` không có nên kết quả đến từ DNS: hai địa chỉ IPv6 của `example.com` | [MR25](/bai/dns-phia-may-khach) |
+| `curl -s http://example.com/` | Tải trang chủ, không in thanh tiến trình | [MR24](/bai/kiem-tra-mang) |
+| `grep -o "<title>.*</title>"` | Chỉ in phần khớp mẫu: tiêu đề trang | [Bài 14](/bai/lenh-grep) |
+
+Giờ chạy tạm một máy chủ web nginx ngay trên máy (trong Docker, câu 8), rồi thêm một dòng vào `/etc/hosts` trỏ `example.com` về chính máy:
+
+```text
+$ docker run -d --name web-hosts -p 80:80 nginx:alpine
+f16a15d76725353fb29c7fb476ad211a2adc2630802ade8dd183ba25962a7d51
+$ echo "127.0.0.1 example.com" | sudo tee -a /etc/hosts
+127.0.0.1 example.com
+$ getent hosts example.com
+127.0.0.1       example.com
+$ curl -s http://example.com/ | grep -o "<title>.*</title>"
+<title>Welcome to nginx!</title>
+```
+
+| Phần | Ý nghĩa | Học ở |
+|---|---|---|
+| `docker run -d --name web-hosts -p 80:80 nginx:alpine` | Chạy nền một container nginx tên `web-hosts`, nối cổng 80 của máy vào cổng 80 của container | |
+| `echo "..." \| sudo tee -a /etc/hosts` | Ghi thêm (`-a`, append) dòng `127.0.0.1 example.com` vào cuối `/etc/hosts`. Dùng `sudo tee` vì chỉ root được ghi file này | [Bài 13](/bai/chuyen-huong-va-pipe) |
+
+`getent` giờ trả `127.0.0.1`: tên có trong `/etc/hosts` là dùng luôn, **không hỏi DNS nữa**. `curl` gọi đúng tên `example.com` mà nhận trang **"Welcome to nginx!"** của máy mình. Xoá dòng đó đi:
+
+```text
+$ sudo sed -i '/^127.0.0.1 example.com$/d' /etc/hosts
+$ sleep 5
+$ getent hosts example.com
+2606:4700:10::ac42:93f3 example.com
+2606:4700:10::6814:179a example.com
+$ curl -s http://example.com/ | grep -o "<title>.*</title>"
+<title>Example Domain</title>
+$ docker rm -f web-hosts
+web-hosts
+```
+
+| Phần | Ý nghĩa | Học ở |
+|---|---|---|
+| `sed -i '/^127.0.0.1 example.com$/d' /etc/hosts` | Xoá thẳng trong file (`-i`) dòng khớp mẫu (`d`, delete) | [MR19](/bai/loc-van-ban) |
+| `sleep 5` | Chờ 5 giây, lý do ngay dưới | |
+| `docker rm -f web-hosts` | Dừng và xoá container nginx thử | |
+
+Mọi thứ trở lại như cũ. Vì sao phải chờ: `/etc/hosts` hết tên thì `getent` hỏi DNS qua `systemd-resolved` (`127.0.0.53`), mà dịch vụ này **cũng đọc `/etc/hosts`** (cài đặt `ReadEtcHosts=` mặc định là `yes`) và còn giữ bản cũ trong chốc lát. Lần chạy thử đầu tiên, gọi `getent` ngay sau khi xoá vẫn ra `127.0.0.1`.
+
 ```nho
 /etc/passwd → có những tài khoản nào, home và shell ở đâu?
 /etc/shadow → mật khẩu đã băm, cần sudo mới đọc
 /etc/fstab → khởi động thì gắn ổ nào vào đâu
 /etc/hosts → tên máy đổi ra IP nào, tra trước DNS
+DNS → danh bạ chia cho nhiều máy chủ, làm ra để thay file HOSTS.TXT chung
+getent hosts <tên> → tra tên đúng như ping, curl tra
 ```
 
 ## 25. `/dev`, thiết bị ảo, `/dev/null` bỏ dữ liệu thế nào
@@ -1432,12 +1517,104 @@ crw-rw-rw-  1 root root      1,  5 Dec  4 09:18 /dev/zero
 |---|---|---|
 | `/dev/sda` | `b` | Ổ cứng SATA thứ nhất (`sda1`, `sda2` là các phân vùng của nó) |
 | `/dev/nvme0n1` | `b` | Ổ SSD NVMe |
-| `/dev/ttyS0` | `c` | Cổng serial thứ nhất |
+| `/dev/ttyS0` | `c` | Cổng serial thứ nhất. Có file nhưng laptop này không có cổng thật (xem dưới) |
 | `/dev/video0` | `c` | Thiết bị video, thường là webcam. Dấu `+` sau quyền là có thêm quyền riêng (ACL) cho người đang ngồi máy |
 | `/dev/null` | `c`, ảo | Ghi gì vào cũng mất. Đọc ra thì luôn rỗng |
 | `/dev/zero` | `c`, ảo | Đọc ra bao nhiêu cũng toàn byte 0 |
 
 Ở file thiết bị, chỗ cột dung lượng là hai số như `8, 0`: số đầu chỉ driver nào của kernel lo thiết bị này, số sau là thiết bị thứ mấy của driver đó.
+
+### Thiết bị nào là phần cứng thật (note)
+
+Note hỏi `/dev/nvme0n1`, `/dev/video0`, `/dev/ttyS0` có phải thiết bị vật lý không. Có file trong `/dev` **chưa chắc** có phần cứng phía sau. Muốn biết thì xem thiết bị đó nằm đâu trong `/sys`, thư mục kernel dùng để bày ra mọi thiết bị nó đang quản lý. Mỗi thiết bị có một link trong `/sys/class/<loại>/`, trỏ tới chỗ thật của nó trong `/sys/devices`. Máy Linux Mint 22.3:
+
+```text
+$ readlink -f /sys/class/block/nvme0n1 /sys/class/video4linux/video0 /sys/class/tty/ttyS0 /sys/class/mem/null
+/sys/devices/pci0000:00/0000:00:0e.0/pci10000:e0/10000:e0:1c.4/10000:e1:00.0/nvme/nvme0/nvme0n1
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-6/1-6:1.0/video4linux/video0
+/sys/devices/platform/serial8250/serial8250:0/serial8250:0.0/tty/ttyS0
+/sys/devices/virtual/mem/null
+$ cat /sys/class/video4linux/video0/name
+Integrated_Webcam_HD: Integrate
+$ lsblk -d -o NAME,SIZE,ROTA,TRAN /dev/nvme0n1 /dev/sda
+NAME      SIZE ROTA TRAN
+sda     894,3G    0 sata
+nvme0n1 238,5G    0 nvme
+```
+
+| Phần | Ý nghĩa | Học ở |
+|---|---|---|
+| `readlink -f` | In đường dẫn thật cuối cùng mà link trỏ tới | [Bài 32](/bai/hard-link-soft-link) |
+| `/sys/class/block`, `video4linux`, `tty`, `mem` | Thiết bị xếp theo loại: ổ đĩa, camera, cổng serial và terminal, thiết bị bộ nhớ (`null`, `zero`) | |
+| `/sys/class/video4linux/video0/name` | Tên driver đặt cho camera | |
+| `lsblk -d -o NAME,SIZE,ROTA,TRAN` | Liệt kê ổ đĩa, chỉ ổ chứ không kể phân vùng (`-d`), chọn cột (`-o`): tên, cỡ, có phải đĩa quay không (`ROTA` 1 là ổ HDD, 0 là SSD), nối bằng gì (`TRAN`) | [Bài 25](/bai/thong-tin-he-thong) |
+
+| Đường dẫn đi qua | Nghĩa | Kết luận |
+|---|---|---|
+| `pci…/nvme/nvme0/nvme0n1` | Bus PCI (đường nối linh kiện trên bo mạch), tới bộ điều khiển NVMe | `/dev/nvme0n1` là ổ SSD thật, `lsblk` báo 238,5G, nối kiểu `nvme` |
+| `pci…/usb1/…/video0` | Một thiết bị USB | `/dev/video0` là webcam thật, gắn sẵn trên laptop, bên trong nối bằng USB |
+| `platform/serial8250/…/ttyS0` | Do driver cổng serial (8250) tự tạo, không đi qua linh kiện nào | `/dev/ttyS0` **không có cổng thật phía sau** (xem ngay dưới) |
+| `virtual/mem/null` | `virtual`: kernel tạo bằng phần mềm | `/dev/null` là thiết bị ảo |
+
+**Không có cổng mà vẫn có file `/dev/ttyS0`, vì sao?** Lúc khởi động, driver cổng serial **tạo sẵn** một số cổng, máy có cổng hay không cũng tạo. Số cổng là cài đặt `CONFIG_SERIAL_8250_RUNTIME_UARTS` khi biên dịch kernel, tài liệu của kernel ghi: "the maximum number of serial ports you want the kernel to register at boot time". Ubuntu và Linux Mint đặt là 32:
+
+```text
+$ grep RUNTIME_UARTS /boot/config-$(uname -r)
+CONFIG_SERIAL_8250_RUNTIME_UARTS=32
+$ ls /dev/ttyS* | wc -l
+32
+$ journalctl -k -b -o cat | grep -E "8250|ttyS"
+Serial: 8250/16550 driver, 32 ports, IRQ sharing enabled
+```
+
+| Phần | Ý nghĩa | Học ở |
+|---|---|---|
+| `/boot/config-$(uname -r)` | File cài đặt đã dùng để biên dịch kernel đang chạy. `$(uname -r)` được thay bằng phiên bản kernel | [Bài 25](/bai/thong-tin-he-thong) |
+| `ls /dev/ttyS* \| wc -l` | Đếm số file `ttyS…` | [Bài 13](/bai/chuyen-huong-va-pipe) |
+| `journalctl -k -b` | Thông báo của kernel (`-k`) trong lần khởi động này (`-b`) | [MR17](/bai/nhat-ky-he-thong) |
+| `-o cat` | Chỉ in nội dung thông báo, bỏ giờ và tên máy ở đầu dòng | |
+| `grep -E "8250\|ttyS"` | Giữ dòng có `8250` hoặc `ttyS` | [Bài 14](/bai/lenh-grep) |
+
+Kernel chỉ báo đã tạo 32 cổng, **không có dòng nào báo tìm thấy cổng `ttyS0`**: laptop này không có cổng serial.
+
+**So với máy ảo có cổng serial.** Máy ảo Ubuntu 24.04 chạy bằng QEMU. QEMU giả lập một cổng serial loại 16550A: làm bằng phần mềm, nhưng kernel trong máy ảo thấy như phần cứng thật.
+
+```text
+$ sudo dmesg | grep "ttyS0 at"
+[    0.496070] 00:04: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+$ readlink -f /sys/class/tty/ttyS0 /sys/class/tty/ttyS1
+/sys/devices/pnp0/00:04/00:04:0/00:04:0.0/tty/ttyS0
+/sys/devices/platform/serial8250/serial8250:0/serial8250:0.1/tty/ttyS1
+$ sudo grep -E '^(0|1):' /proc/tty/driver/serial
+0: uart:16550A port:000003F8 irq:4 tx:31991 rx:0 RTS|CTS|DTR|DSR|CD
+1: uart:unknown port:000002F8 irq:3
+$ sudo stty -F /dev/ttyS0 | head -2
+speed 9600 baud; line = 0;
+min = 1; time = 0;
+$ sudo stty -F /dev/ttyS1
+stty: /dev/ttyS1: Input/output error
+```
+
+| Phần | Ý nghĩa | Học ở |
+|---|---|---|
+| `sudo dmesg` | In thông báo của kernel. Ubuntu chỉ cho root đọc | [MR17](/bai/nhat-ky-he-thong) |
+| `/proc/tty/driver/serial` | Bảng các cổng serial của driver, chỉ root đọc được | |
+| `stty -F /dev/ttyS0` | Đọc cài đặt của cổng (`-F`: file thiết bị nào) | |
+
+| Dòng | Nghĩa |
+|---|---|
+| `ttyS0 at I/O 0x3f8 … is a 16550A` | Kernel **tìm thấy** chip cổng serial loại 16550A ở địa chỉ `0x3f8`, đặt tên là `ttyS0`. Laptop không có dòng này |
+| `pnp0/00:04/…/ttyS0` | `ttyS0` gắn với thiết bị `00:04` do firmware của máy ảo khai báo (mã `PNP0501`, cổng serial). `ttyS1` vẫn chỉ là chỗ để sẵn dưới `platform/serial8250`, như `ttyS0` của laptop |
+| `uart:16550A` và `uart:unknown` | Cổng 0 có chip, cổng 1 không có (`unknown`) |
+| `tx:31991` | Cổng 0 đã gửi đi 31991 byte |
+| `speed 9600 baud` | Cổng có thật nên đọc được cài đặt: tốc độ 9600 baud |
+| `Input/output error` | `ttyS1` có file nhưng không có chip phía sau: mở ra là lỗi |
+
+31991 byte đó là thông báo khởi động. Dòng lệnh kernel của máy ảo (`cat /proc/cmdline`) có `console=tty1 console=ttyS0`. Theo tài liệu serial console của kernel, `console=ttyS0` là gửi thông báo của kernel ra cổng serial. Máy ảo này chạy không có màn hình (QEMU chạy với `-display none`) và `-serial file:serial.log`: mọi byte gửi ra cổng serial được ghi vào file `serial.log` trên laptop, mở ra thấy đúng dòng `ttyS0 at I/O 0x3f8 …` ở trên. Đó là cách xem máy ảo khởi động.
+
+Cắm cáp chuyển USB sang serial vào máy thì nó hiện ra là `/dev/ttyUSB0` ("First USB serial converter" trong danh sách thiết bị của kernel), không phải `ttyS`.
+
+### `/dev/null` và `/dev/zero`
 
 **Làm sao biết ghi vào `/dev/null` là mất?** So với một file thường (máy Ubuntu 24.04):
 
@@ -1505,6 +1682,8 @@ $ head -c 10 /dev/zero | od
 2>/dev/null → giấu thông báo lỗi
 /dev/zero → đọc ra toàn byte 0
 b / c ở đầu ls -l → thiết bị khối (ổ đĩa) / thiết bị ký tự
+readlink -f /sys/class/<loại>/<tên> → pci, usb: phần cứng thật; virtual: ảo
+/dev/ttyS0..31 → kernel tạo sẵn, có file chưa chắc có cổng
 ```
 
 ## 26. `/tmp`: khi nào bị xoá, xoá file đang dùng có lỗi không
@@ -1638,9 +1817,198 @@ $ grep swap /etc/fstab
 
 Swap bắt đầu được dùng nhiều mà máy chậm hẳn đi thì là thiếu RAM thật, nên tắt bớt chương trình hoặc thêm RAM.
 
+### Chạy thật ví dụ trong note
+
+Note: máy 8 GB RAM đang dùng 7,8 GB, mở thêm chương trình cần 1 GB. Thử y như vậy trên máy ảo Ubuntu 24.04 có 6,8 GiB RAM, chưa có swap. Chương trình thử là script Python `mem.py`: xin bộ nhớ từng khối 256 MiB tới đủ số MiB ghi sau tên script, rồi đọc lại toàn bộ.
+
+```python
+# Xin bộ nhớ từng khối 256 MiB cho tới đủ số MiB ghi ở tham số, rồi đọc lại mỗi trang một byte.
+import subprocess, sys, time
+mib = int(sys.argv[1])
+khoi = []
+t0 = time.time()
+for i in range(mib // 256):
+    khoi.append(bytearray(256 * 1024 * 1024))
+    if (i + 1) * 256 % 1024 == 0:
+        print(f"đã giữ {(i + 1) * 256} MiB, {time.time() - t0:.1f} giây", flush=True)
+print(f"xin xong {mib} MiB trong {time.time() - t0:.1f} giây", flush=True)
+subprocess.run(["free", "-h"])
+t1 = time.time()
+tong = sum(sum(k[::4096]) for k in khoi)
+print(f"đọc lại {mib} MiB trong {time.time() - t1:.1f} giây", flush=True)
+```
+
+| Dòng | Ý nghĩa |
+|---|---|
+| `bytearray(256 * 1024 * 1024)` | Một khối 256 MiB toàn số 0. Python ghi số 0 vào cả khối nên khối đó chiếm RAM thật |
+| `subprocess.run(["free", "-h"])` | Xin xong thì chạy `free -h` để xem RAM và swap lúc đó |
+| `k[::4096]` | Lấy cứ 4096 byte một byte, tức chạm vào mọi trang bộ nhớ (mỗi trang 4096 byte). Đo xem đọc lại hết mất bao lâu |
+
+**Lần 1: chương trình cần 4 GiB, RAM đủ.**
+
+```text
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:           6.8Gi       617Mi       774Mi       1.1Mi       5.7Gi       6.2Gi
+Swap:             0B          0B          0B
+$ swapon --show
+$ python3 mem.py 4096; echo "exit=$?"
+đã giữ 1024 MiB, 1.0 giây
+đã giữ 2048 MiB, 3.6 giây
+đã giữ 3072 MiB, 4.6 giây
+đã giữ 4096 MiB, 5.8 giây
+xin xong 4096 MiB trong 5.8 giây
+               total        used        free      shared  buff/cache   available
+Mem:           6.8Gi       4.6Gi       114Mi       1.1Mi       2.3Gi       2.1Gi
+Swap:             0B          0B          0B
+đọc lại 4096 MiB trong 0.0 giây
+exit=0
+```
+
+| Phần | Ý nghĩa | Học ở |
+|---|---|---|
+| `free -h` | RAM và swap: tổng, đã dùng, còn dùng được (`available`) | [Bài 25](/bai/thong-tin-he-thong) |
+| `swapon --show` | Không in gì: máy chưa có swap | [MR4](/bai/phan-vung-va-filesystem) |
+| `python3 mem.py 4096` | Chạy script, xin 4096 MiB | |
+| `; echo "exit=$?"` | Chạy xong thì in mã thoát của lệnh vừa rồi (`$?`). `0` là thành công | [Bài 13](/bai/chuyen-huong-va-pipe) |
+
+`used` lên 4.6Gi, `available` còn 2.1Gi. Đọc lại 4096 MiB nằm trong RAM: 0.0 giây.
+
+**Lần 2: chương trình cần 7 GiB, nhiều hơn RAM, không có swap.**
+
+```text
+$ python3 mem.py 7168; echo "exit=$?"
+đã giữ 1024 MiB, 0.4 giây
+đã giữ 2048 MiB, 0.7 giây
+đã giữ 3072 MiB, 1.1 giây
+đã giữ 4096 MiB, 1.5 giây
+đã giữ 5120 MiB, 2.4 giây
+đã giữ 6144 MiB, 3.3 giây
+bash: line 5: 25839 Killed                  python3 mem.py 7168
+exit=137
+$ sudo dmesg | grep -i "out of memory" | tail -1
+[19350.733626] Out of memory: Killed process 25839 (python3) total-vm:6835676kB, anon-rss:6603648kB, file-rss:2304kB, shmem-rss:0kB, UID:1000 pgtables:13004kB oom_score_adj:0
+```
+
+| Phần | Ý nghĩa | Học ở |
+|---|---|---|
+| `sudo dmesg` | Thông báo của kernel. Ubuntu chỉ cho root đọc | [MR17](/bai/nhat-ky-he-thong) |
+| `grep -i "out of memory"` | Giữ dòng có chữ `out of memory`, không phân biệt hoa thường (`-i`) | [Bài 14](/bai/lenh-grep) |
+| `tail -1` | Chỉ lấy dòng cuối, tức lần gần nhất | [Bài 12](/bai/xem-noi-dung-file) |
+
+| Kết quả | Nghĩa |
+|---|---|
+| `Killed` | Chưa xin đủ 7 GiB thì chương trình bị giết (bash ghi thêm `line 5` vì lệnh chạy trong một script) |
+| `exit=137` | Theo tài liệu bash, chương trình chết vì tín hiệu số N thì mã thoát là 128 + N. 137 = 128 + 9, tín hiệu 9 là `SIGKILL` ([MR15](/bai/tien-trinh)) |
+| `Out of memory: Killed process 25839 (python3)` | Kernel tự giết tiến trình 25839 vì hết bộ nhớ. Bộ phận làm việc này gọi là OOM killer (OOM: out of memory) |
+| `anon-rss:6603648kB` | Lúc bị giết, chương trình đang giữ khoảng 6,3 GiB trong RAM |
+
+Tài liệu bộ nhớ của kernel viết: khi bộ nhớ cạn và kernel "unable to reclaim enough memory" (không lấy lại được đủ bộ nhớ), nó gọi OOM killer, chọn một tiến trình để giết "for the sake of the overall system health" (để cả hệ thống còn chạy được). Không có swap thì không có chỗ để đẩy bớt bộ nhớ ra, nên chương trình bị giết.
+
+**Lần 3: thêm swapfile 4 GiB, chạy lại đúng chương trình đó.**
+
+```text
+$ sudo fallocate -l 4G /swapfile
+$ sudo chmod 600 /swapfile
+$ sudo mkswap /swapfile
+Setting up swapspace version 1, size = 4 GiB (4294963200 bytes)
+no label, UUID=0d98c27f-3667-41d5-955f-0fae85d7c040
+$ sudo swapon /swapfile
+$ swapon --show
+NAME      TYPE SIZE USED PRIO
+/swapfile file   4G   0B   -2
+$ python3 mem.py 7168; echo "exit=$?"
+đã giữ 1024 MiB, 0.4 giây
+đã giữ 2048 MiB, 0.7 giây
+đã giữ 3072 MiB, 1.1 giây
+đã giữ 4096 MiB, 1.5 giây
+đã giữ 5120 MiB, 1.8 giây
+đã giữ 6144 MiB, 2.2 giây
+đã giữ 7168 MiB, 5.0 giây
+xin xong 7168 MiB trong 5.0 giây
+               total        used        free      shared  buff/cache   available
+Mem:           6.8Gi       6.7Gi       176Mi       832Ki       107Mi        96Mi
+Swap:          4.0Gi       810Mi       3.2Gi
+đọc lại 7168 MiB trong 14.0 giây
+exit=0
+```
+
+| Phần | Ý nghĩa | Học ở |
+|---|---|---|
+| `fallocate -l 4G /swapfile` | Tạo file `/swapfile` cỡ 4 GiB, cấp sẵn chỗ trên ổ | [MR4](/bai/phan-vung-va-filesystem) |
+| `chmod 600` | Chỉ chủ (root) đọc ghi được | [Bài 31](/bai/lenh-phan-quyen) |
+| `mkswap` | Định dạng file đó làm swap | [MR4](/bai/phan-vung-va-filesystem) |
+| `swapon /swapfile` | Bật swap ngay. Muốn còn sau khi khởi động lại thì thêm dòng vào `/etc/fstab` (câu 24) | [MR4](/bai/phan-vung-va-filesystem) |
+
+| | Không swap (lần 2) | Có swap 4 GiB (lần 3) |
+|---|---|---|
+| Xin 7168 MiB | Bị giết ở khoảng 6 GiB, `exit=137` | Xong trong 5.0 giây, `exit=0` |
+| RAM lúc xin xong | | Gần cạn: `available` 96Mi |
+| Swap | Không có | Đã đẩy 810Mi ra swap |
+| Đọc lại toàn bộ | | 14.0 giây. Lần 1, mọi thứ nằm trong RAM: 0.0 giây |
+
+Đúng như ví dụ của note: có swap thì chương trình **chạy được**, nhưng phần bị đẩy ra ổ đĩa đọc lại **rất chậm**. Thử xong thì tắt và xoá swap: `sudo swapoff /swapfile` rồi `sudo rm /swapfile`.
+
+### Sao không đặt swap thật to như 256 GB (note)
+
+**1. Swap không làm máy nhanh hơn.** Máy ảo ở trên lưu ổ đĩa của nó trên `/dev/sda2` của laptop, một ổ SSD (`ROTA 0`, câu 25). Vậy mà đọc lại mất 14.0 giây, so với 0.0 giây khi nằm trong RAM. SSD nhanh hơn ổ HDD nhưng vẫn chậm hơn RAM rất nhiều. Swap chỉ giúp máy **không bị giết chương trình**.
+
+**2. Swap càng to, máy càng ì lâu mới chịu báo hết bộ nhớ.** OOM killer chỉ chạy khi kernel không lấy lại được bộ nhớ. Còn chỗ trong swap là kernel còn đẩy ra được, nên chưa giết ai. Một chương trình lỗi cứ xin bộ nhớ mãi không trả, với swap 256 GB thì phải đẩy hàng trăm GB ra ổ rồi mới bị dừng. Suốt lúc đó máy chạy ì ạch: tài liệu kernel ghi khi bộ nhớ trống xuống dưới một ngưỡng, chương trình xin bộ nhớ phải đứng chờ ("allocation is stalled until enough memory pages are reclaimed").
+
+**3. Swapfile chiếm chỗ thật trên ổ, kể cả phần chưa dùng.** Laptop Linux Mint 22.3:
+
+```text
+$ ls -ls /swapfile
+8388612 -rw------- 1 root root 8589934592 Oct 26 14:04 /swapfile
+$ swapon --show
+NAME      TYPE SIZE USED PRIO
+/swapfile file   8G   2G   -1
+$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2       879G  379G  456G  46% /
+```
+
+| Phần | Ý nghĩa | Học ở |
+|---|---|---|
+| `ls -ls` | Thêm cột đầu (`-s`): chỗ **thật sự** file chiếm trên ổ, đơn vị KiB | [Bài 10](/bai/quan-ly-file-thu-muc) |
+| `df -h /` | Ổ gốc còn trống bao nhiêu | [Bài 25](/bai/thong-tin-he-thong) |
+
+`8388612` KiB là đủ 8 GiB đã bị giữ trên ổ, dù swap mới dùng 2G. Đặt `fallocate -l 256G` (chữ `G` của `fallocate` là GiB) thì mất 256 GiB: lớn hơn cả ổ NVMe 238,5G của máy, và hơn một nửa chỗ còn trống 456G của `/dev/sda2`.
+
+**4. Nên đặt bao nhiêu.** Tài liệu cài đặt Debian (Ubuntu và Linux Mint đều gốc Debian) viết: về cỡ swap "there are many views" (có nhiều ý kiến), một cách tính hay dùng là "as much swap as you have system memory" (bằng dung lượng RAM), và thường không nên nhỏ hơn 512 MB. Không có con số đúng cho mọi máy: chọn theo lượng RAM và việc máy phải chạy.
+
+**5. Swap có dùng mà RAM còn trống là bình thường.** Cùng laptop đó:
+
+```text
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:            19Gi        11Gi       3,4Gi       621Mi       6,0Gi       8,2Gi
+Swap:          8,0Gi       2,0Gi       6,0Gi
+$ cat /proc/sys/vm/swappiness
+60
+$ vmstat 1 3
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 2  0 2141468 3580160 111200 6220260   32   93   464   980 1784    6  6  2 91  0  0  1
+ 0  0 2141468 3558936 111200 6240836    0    0     0    96 3362 5429 14  3 82  0  0  0
+ 3  0 2141468 3557144 111200 6240860    0    0   108     0 3540 5943  9  3 88  0  0  0
+```
+
+| Phần | Ý nghĩa | Học ở |
+|---|---|---|
+| `/proc/sys/vm/swappiness` | Kernel coi swap "đắt" cỡ nào khi cần lấy lại RAM. Mặc định 60 | |
+| `vmstat 1 3` | In tình trạng bộ nhớ mỗi 1 giây, 3 lần. Dòng đầu là trung bình từ lúc bật máy | |
+| `si`, `so` | Lượng bộ nhớ đọc từ swap vào (`si`) và ghi ra swap (`so`) mỗi giây | |
+
+Swap đang dùng 2,0 GiB trong khi RAM còn 8,2 GiB `available`. Lúc trước, khi bộ nhớ trống xuống thấp (RAM đầy chương trình và bộ nhớ đệm file), kernel đã đẩy phần ít dùng ra swap. Để lấy lại RAM, kernel vừa bỏ bớt bộ nhớ đệm file vừa đẩy ra swap, chia theo `swappiness` (tài liệu kernel: giá trị thấp nghĩa là coi swap đắt hơn). Đã ra swap thì nằm đó tới khi chương trình cần lại mới đọc vào. Cái đáng lo là `si`, `so` **khác 0 liên tục**: bộ nhớ bị đẩy ra rồi kéo vào liên tục, máy sẽ chậm hẳn. Ở đây hai dòng sau đều 0.
+
 ```nho
 swapon --show → máy có swap không, cỡ bao nhiêu, đã dùng bao nhiêu?
 swap → RAM dự phòng trên ổ đĩa: cứu máy khỏi hết RAM nhưng chậm
+Hết RAM, không swap → kernel giết chương trình (OOM killer, mã thoát 137)
+Có swap → chạy được, nhưng phần nằm trong swap đọc lại rất chậm
+Cỡ swap → khoảng bằng RAM, ít nhất 512 MB; quá to chỉ tốn ổ, máy ì lâu hơn
+vmstat 1 → si, so khác 0 liên tục mới là thiếu RAM
 ```
 
 ## 28. Loại file `p` (pipe) và `s` (socket) là gì
@@ -1798,9 +2166,28 @@ journaling → ghi việc sắp làm vào sổ trước, mất điện không h�
 |---|---|
 | Quyền `x`, `chmod +x`, chạy script bằng `./` (câu 21) | `splash`, `/proc/cmdline` (câu 16) |
 | Đọc `ls -la` (câu 22) | Các chỗ của GRUB, `efibootmgr` (câu 17) |
-| `/etc/passwd`, `/etc/hosts`, `/etc/fstab` (câu 24) | Kernel và distro, `uname -r` (câu 18) |
+| `/etc/passwd`, `/etc/hosts`, `/etc/fstab`; `/etc/hosts` tra trước DNS, `getent hosts` (câu 24) | Kernel và distro, `uname -r` (câu 18) |
 | `2>/dev/null` (câu 25) | `/root` khác `/` (câu 20) |
 | `/tmp` bị xoá khi nào, xoá file đang mở (câu 26) | `/usr/local`, `dpkg -S`, `which -a` (câu 23) |
 | `sh` là dash, script bash phải ghi `#!/bin/bash` (câu 19) | `/dev/zero`, `od` (câu 25) |
-| | Swap (câu 27), pipe và socket (câu 28) |
+| Hết RAM: không swap thì bị giết (OOM, 137), có swap thì chậm (câu 27) | Swap dùng bao nhiêu là vừa, `swappiness`, `vmstat` (câu 27) |
+| | `/sys/class`: thiết bị thật hay ảo, `ttyS0` có file mà không có cổng (câu 25) |
+| | Lịch sử `HOSTS.TXT`, ba phần của DNS (câu 24) |
+| | Pipe và socket (câu 28) |
 | | So sánh ext4, XFS, NTFS, `dumpe2fs` (câu 29) |
+
+## Nguồn chính thức (câu 24, 25, 27)
+
+Phần trả lời câu 24, 25, 27 đối chiếu với tài liệu gốc sau (tiếng Anh):
+
+- [RFC 1034](https://www.rfc-editor.org/rfc/rfc1034): lịch sử `HOSTS.TXT` (mục 2.1), ba phần của DNS.
+- [systemd, resolved.conf](https://www.freedesktop.org/software/systemd/man/latest/resolved.conf.html): `ReadEtcHosts=` mặc định `yes`, `systemd-resolved` cũng đọc `/etc/hosts`.
+- [Kernel, Linux allocated devices](https://docs.kernel.org/admin-guide/devices.html): `/dev/ttyS0` là "First UART serial port", `/dev/ttyUSB0` là "First USB serial converter".
+- [Kernel, Kconfig của driver 8250](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/tty/serial/8250/Kconfig): `SERIAL_8250_RUNTIME_UARTS`, số cổng serial tạo lúc khởi động.
+- [Kernel, Linux Serial Console](https://docs.kernel.org/admin-guide/serial-console.html): `console=ttyS0` gửi thông báo của kernel ra cổng serial.
+- [Kernel, Concepts overview](https://docs.kernel.org/admin-guide/mm/concepts.html): Reclaim (chương trình phải chờ khi bộ nhớ cạn), OOM killer.
+- [Kernel, Documentation for /proc/sys/vm](https://docs.kernel.org/admin-guide/sysctl/vm.html): `swappiness`, mặc định 60.
+- [Debian Installation Guide, C.3](https://www.debian.org/releases/stable/amd64/apcs03.en.html): cỡ swap "there are many views", bằng RAM, không nhỏ hơn 512 MB.
+- [GNU Bash manual, Exit Status](https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html): chết vì tín hiệu N thì mã thoát 128 + N.
+- [vmstat(8)](https://man7.org/linux/man-pages/man8/vmstat.8.html): cột `si`, `so`; dòng đầu là trung bình từ lúc bật máy.
+- [fallocate(1)](https://man7.org/linux/man-pages/man1/fallocate.1.html): chữ `G` là GiB (1024 × 1024 × 1024 byte).

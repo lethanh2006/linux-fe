@@ -9,7 +9,7 @@ import { getQuickTryModules } from "@/lib/quick-try";
 
 export const metadata: Metadata = {
   title: "Ôn tập Network",
-  description: "Trả lời các câu hỏi về mạng: vì sao có hai mô hình OSI và TCP/IP, địa chỉ IP là gì, subnet mask, CIDR và cách chia subnet, gateway, MAC, gói tin, NAT, chứng chỉ HTTPS.",
+  description: "Trả lời các câu hỏi về mạng trong note, theo đúng thứ tự: router, ISP, chia nhỏ gói tin, switch, MAC, card mạng, OSI và TCP/IP từng tầng, IPv4 và IPv6, subnet, SSH, HTTP, HTTPS, TCP, UDP, bắt tay ba bước, DHCP, ARP, TLS, NAT, chứng chỉ.",
 };
 
 export default function OnTapNetworkPage() {
@@ -41,7 +41,7 @@ export default function OnTapNetworkPage() {
         <header className="border-b border-border pb-6">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Ôn tập Network</h1>
           <p className="mt-3 text-muted">
-            Trả lời các câu hỏi về mạng: vì sao có hai mô hình OSI và TCP/IP, địa chỉ IP là gì, subnet mask, CIDR và cách chia subnet, rồi các câu ghi chú khác (router Wi-Fi, nhà mạng, gói tin, MAC, card mạng, NAT, chứng chỉ). Mỗi câu dẫn về bài Networking đã dạy kỹ.
+            Trả lời các câu hỏi về mạng trong note, theo đúng thứ tự của note: đường đi từ laptop tới máy chủ Google (router, ISP), chia nhỏ gói tin, switch, MAC, card mạng, mô hình OSI và TCP/IP từng tầng, IPv4 và IPv6, subnet, SSH, HTTP, HTTPS, TCP, UDP, bắt tay ba bước, rồi DHCP, ARP, TLS, NAT, chứng chỉ. Mỗi câu dẫn về bài Networking đã dạy kỹ.
           </p>
         </header>
         <Markdown source={body} links={inline} />
