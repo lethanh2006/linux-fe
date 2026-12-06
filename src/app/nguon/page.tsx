@@ -76,6 +76,40 @@ const GROUPS: { title: string; note: string; sources: Source[] }[] = [
     ],
   },
   {
+    title: "Networking: tài liệu gốc",
+    note: "Phần 3 (Networking cơ bản) đối chiếu định nghĩa và con số với các tài liệu chuẩn này. Cuối mỗi bài Networking có danh sách nguồn riêng.",
+    sources: [
+      {
+        name: "RFC Editor",
+        url: "https://www.rfc-editor.org/",
+        lang: "Tiếng Anh",
+        what: "Nơi đăng các RFC, văn bản chuẩn của Internet: IP (RFC 791), TCP (RFC 9293), UDP (RFC 768), DHCP (RFC 2131), DNS (RFC 1034, 1035), HTTP (RFC 9110), TLS (RFC 8446).",
+        when: "Muốn biết một giao thức được định nghĩa chính xác thế nào.",
+      },
+      {
+        name: "IANA: các sổ đăng ký số hiệu",
+        url: "https://www.iana.org/protocols",
+        lang: "Tiếng Anh",
+        what: "Danh sách chính thức các dải IPv4 đặc biệt, số cổng đã đăng ký, các khối địa chỉ đã cấp.",
+        when: "Tra một cổng, một dải địa chỉ dùng vào việc gì.",
+      },
+      {
+        name: "Tài liệu nhân Linux: Networking",
+        url: "https://docs.kernel.org/networking/index.html",
+        lang: "Tiếng Anh",
+        what: "Các tham số mạng của nhân Linux như ip_forward, dải cổng tạm, giá trị mặc định.",
+        when: "Đọc thêm khi gặp một tham số sysctl về mạng.",
+      },
+      {
+        name: "tcpdump: trang hướng dẫn",
+        url: "https://www.tcpdump.org/manpages/tcpdump.1.html",
+        lang: "Tiếng Anh",
+        what: "Tuỳ chọn của tcpdump và cách nó in từng loại gói (TCP, UDP, DNS, ARP).",
+        when: "Đọc một dòng tcpdump chưa hiểu.",
+      },
+    ],
+  },
+  {
     title: "Thực hành thêm",
     note: "Làm sau khi xong một chặng để luyện tay.",
     sources: [

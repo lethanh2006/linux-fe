@@ -93,6 +93,14 @@ if (existsSync(onTap)) {
   pages.push({ where: "content/on-tap.md", slug: null, content });
 }
 
+// Ôn tập, tab Network: content/on-tap-network.md trả lời các câu hỏi về mạng.
+const onTapNetwork = path.join(root, "content/on-tap-network.md");
+if (existsSync(onTapNetwork)) {
+  const content = readFileSync(onTapNetwork, "utf8");
+  validateMarkdown(content, "content/on-tap-network.md");
+  pages.push({ where: "content/on-tap-network.md", slug: null, content });
+}
+
 // Ôn tập từng chặng: content/on-tap/<slug-chặng>.md giải thích từng chữ trong khối Thử nhanh của trang tóm tắt.
 const quickTryDir = path.join(root, "content/on-tap");
 const quickTryFiles = existsSync(quickTryDir) ? readdirSync(quickTryDir).filter((f) => f.endsWith(".md")) : [];
@@ -110,10 +118,13 @@ try {
   const { addCommandNotes } = await import("../src/lib/command-notes.ts");
 
   let extra = 0;
+  let net = 0;
   const order = CURRICULUM.flatMap((mod) =>
     mod.lessons.map((lesson) => {
       if (mod.part === 2) extra += 1;
-      return { slug: lesson.slug, label: mod.part === 1 ? `Bài ${lesson.videos[0]}` : `Mở rộng ${extra}` };
+      if (mod.part === 3) net += 1;
+      const label = mod.part === 1 ? `Bài ${lesson.videos[0]}` : mod.part === 2 ? `Mở rộng ${extra}` : `Networking ${net}`;
+      return { slug: lesson.slug, label };
     }),
   );
   const lastOfModule = new Map(CURRICULUM.map((mod) => [mod.slug, mod.lessons.at(-1)?.slug]));
@@ -143,15 +154,16 @@ try {
   }
 
 
-  // Link "[Bài 14](/bai/...)" hay "[MR15](/bai/...)" phải trỏ đúng bài mang số đó.
-  const shortLabel = new Map(order.map((lesson) => [lesson.slug, lesson.label.replace(/^Mở rộng /, "MR")]));
+  // Link "[Bài 14](/bai/...)", "[MR15](/bai/...)" hay "[NW3](/bai/...)" phải trỏ đúng bài mang số đó.
+  const shortLabel = new Map(order.map((lesson) => [lesson.slug, lesson.label.replace(/^Mở rộng /, "MR").replace(/^Networking /, "NW")]));
   const checkLabels = (content, where) => {
-    for (const m of content.matchAll(/\[(Bài \d+|MR\d+)\]\(\/bai\/([a-z0-9-]+)\)/g)) {
+    for (const m of content.matchAll(/\[(Bài \d+|MR\d+|NW\d+)\]\(\/bai\/([a-z0-9-]+)\)/g)) {
       const want = shortLabel.get(m[2]);
       if (want && want !== m[1]) errors.push(`${where}: link "${m[1]}" trỏ tới /bai/${m[2]}, nhưng bài đó là ${want}`);
     }
   };
   checkLabels(readFileSync(path.join(root, "content/on-tap.md"), "utf8"), "content/on-tap.md");
+  if (existsSync(onTapNetwork)) checkLabels(readFileSync(onTapNetwork, "utf8"), "content/on-tap-network.md");
 
   const { quickTrySection, quickTryLines, checkExplanation } = await import("../src/lib/quick-try-parse.ts");
   for (const file of quickTryFiles) {

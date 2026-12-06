@@ -18,13 +18,15 @@ export default function Home() {
   const entries = getEntries();
   const ready = entries.filter((entry) => entry.ready);
   const main = entries.filter((entry) => entry.part === 1).length;
+  const extra = entries.filter((entry) => entry.part === 2).length;
+  const net = entries.filter((entry) => entry.part === 3).length;
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
       <section className="grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start">
         <div>
           <p className="text-sm font-semibold text-primary">
-            Khoá chính {main} bài · Mở rộng {entries.length - main} bài
+            Khoá chính {main} bài · Mở rộng {extra} bài · Networking {net} bài
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">Học Linux bài bản, từ lệnh đầu tiên đến quản trị máy chủ</h1>
           <p className="mt-3 max-w-2xl text-muted">
@@ -72,7 +74,7 @@ export default function Home() {
         </ol>
       </section>
 
-      {([1, 2] as const).map((part) => (
+      {([1, 2, 3] as const).map((part) => (
         <section key={part} aria-labelledby={`part-${part}`} className="mt-12">
           <h2 id={`part-${part}`} className="text-lg font-semibold">{PARTS[part].title}</h2>
           <p className="mt-1 text-sm text-muted">{PARTS[part].description}</p>

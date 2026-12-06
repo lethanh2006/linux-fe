@@ -17,7 +17,7 @@ export default function SummariesPage() {
       <p className="mt-2 text-muted">
         Học xong một chặng thì mở tóm tắt của chặng đó: đọc lại ý chính, bảng lệnh của từng bài, rồi chép khối lệnh cuối trang vào terminal để chạy thử.
       </p>
-      {([1, 2] as const).map((part) => {
+      {([1, 2, 3] as const).map((part) => {
         const list = modules.filter((mod) => mod.part === part);
         if (list.length === 0) return null;
         return (

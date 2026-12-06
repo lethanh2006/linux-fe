@@ -126,6 +126,10 @@ export const COMMANDS: CommandInfo[] = [
   { name: "ssh", def: "Đăng nhập, chạy lệnh trên máy khác qua mạng, có mã hoá", taught: "ssh-va-ma-hoa" },
   { name: "ssh-keygen", def: "Tạo cặp khoá SSH", taught: "ssh-va-ma-hoa" },
   { name: "nginx", def: "Chương trình máy chủ web Nginx", taught: "du-an-may-chu-web" },
+  { name: "traceroute", def: "Liệt kê từng router mà gói tin đi qua trên đường tới đích", taught: "kiem-tra-mang" },
+  { name: "tcpdump", def: "Bắt và in từng gói tin đi qua một card mạng (cần `sudo`)", taught: "goi-tin" },
+  { name: "bridge", def: "Xem và chỉnh switch ảo (bridge) trong Linux; `bridge fdb show` in bảng MAC switch đã học", taught: "thiet-bi-mang" },
+  { name: "sysctl", def: "Đọc hoặc đặt tham số của nhân Linux, ví dụ `net.ipv4.ip_forward`", taught: "thiet-bi-mang" },
 ];
 
 export const COMMAND_OPTIONS: CommandOption[] = [
@@ -328,6 +332,17 @@ export const COMMAND_OPTIONS: CommandOption[] = [
   { cmd: "ss", opt: "-n", def: "In số cổng, không đổi ra tên (**n**umeric)", taught: "kiem-tra-mang" },
   { cmd: "ss", opt: "-p", def: "Kèm chương trình đang giữ socket (**p**rocess); cần `sudo` để thấy của root", taught: "kiem-tra-mang" },
   { cmd: "dig", opt: "-v", def: "In phiên bản của dig, để thử lệnh đã có chưa" },
+  { cmd: "traceroute", opt: "-n", def: "In địa chỉ IP dạng số, không tra tên từng chặng (**n**umeric)", taught: "kiem-tra-mang" },
+  { cmd: "traceroute", opt: "-m", def: "Đi tối đa bao nhiêu chặng (**m**ax hops), mặc định 30", taught: "kiem-tra-mang" },
+  { cmd: "traceroute", opt: "-q", def: "Mỗi chặng thử bao nhiêu gói (**q**ueries), mặc định 3", taught: "kiem-tra-mang" },
+  { cmd: "tcpdump", opt: "-i", def: "Bắt trên card mạng nào (**i**nterface), ví dụ `-i eth0`", taught: "goi-tin" },
+  { cmd: "tcpdump", opt: "-n", def: "In địa chỉ và cổng dạng số, không tra tên", taught: "goi-tin" },
+  { cmd: "tcpdump", opt: "-c", def: "Bắt đủ số gói ghi sau rồi dừng (**c**ount)", taught: "goi-tin" },
+  { cmd: "tcpdump", opt: "-v", def: "In chi tiết hơn: TTL, độ dài, cờ của header IP (**v**erbose)", taught: "goi-tin" },
+  { cmd: "tcpdump", opt: "-e", def: "In thêm header Ethernet: MAC nguồn, MAC đích", taught: "mo-hinh-osi-tcp-ip" },
+  { cmd: "tcpdump", opt: "-K", def: "Không kiểm tra checksum, tránh báo \"incorrect\" giả khi card tự tính checksum", taught: "mo-hinh-osi-tcp-ip" },
+  { cmd: "ipcalc", opt: "-b", def: "Không in dạng nhị phân, cho kết quả gọn (**b**rief)", taught: "chia-subnet" },
+  { cmd: "ipcalc", opt: "-s", def: "Chia mạng thành các subnet vừa đủ cho số máy ghi sau (**s**plit, VLSM)", taught: "chia-subnet" },
 
   // Bảo mật, SSH
   { cmd: "ufw", opt: "allow", def: "Cho phép kết nối vào cổng hoặc ứng dụng ghi sau", taught: "bao-mat-may-chu" },

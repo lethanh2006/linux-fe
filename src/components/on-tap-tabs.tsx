@@ -1,8 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-/** Hai phần của Ôn tập: câu hỏi trong note, và khối Thử nhanh của từng chặng giải thích từng chữ. */
-export function OnTapTabs({ active, quickTryHref }: { active: "questions" | "quick-try"; quickTryHref: string | null }) {
+/**
+ * Các phần của Ôn tập: câu hỏi trong note, khối Thử nhanh của từng chặng giải thích từng chữ,
+ * và câu hỏi về mạng (Network) trả lời theo phần Networking cơ bản.
+ */
+export function OnTapTabs({ active, quickTryHref }: { active: "questions" | "quick-try" | "network"; quickTryHref: string | null }) {
   return (
     <nav aria-label="Các phần của Ôn tập" className="mb-6 flex gap-1 overflow-x-auto border-b border-border text-sm">
       <Tab href="/on-tap" current={active === "questions"}>
@@ -13,6 +16,9 @@ export function OnTapTabs({ active, quickTryHref }: { active: "questions" | "qui
           Thử nhanh từng chặng
         </Tab>
       )}
+      <Tab href="/on-tap/network" current={active === "network"}>
+        Network
+      </Tab>
     </nav>
   );
 }

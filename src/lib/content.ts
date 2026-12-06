@@ -35,10 +35,10 @@ export type LessonEntry = LessonOutline & {
   moduleIndex: number;
   /** Số thứ tự bài trên toàn lộ trình, bắt đầu từ 1. */
   number: number;
-  part: 1 | 2;
-  /** Mã ngắn hiện trong danh sách: số video TITV ở phần 1 ("5"), "MR1" ở phần 2. */
+  part: 1 | 2 | 3;
+  /** Mã ngắn hiện trong danh sách: số video TITV ở phần 1 ("5"), "MR1" ở phần 2, "NW1" ở phần 3. */
   code: string;
-  /** Tên đầy đủ của mã: "Bài 5" hoặc "Mở rộng 1". */
+  /** Tên đầy đủ của mã: "Bài 5", "Mở rộng 1" hoặc "Networking 1". */
   label: string;
   /** false khi bài chưa viết. */
   ready: boolean;
@@ -63,12 +63,14 @@ function readLessonFile(slug: string) {
 function buildEntries(): LessonEntry[] {
   let number = 0;
   let extra = 0;
+  let net = 0;
   return CURRICULUM.flatMap((mod, moduleIndex) =>
     mod.lessons.map((outline) => {
       number += 1;
       if (mod.part === 2) extra += 1;
-      const code = mod.part === 1 ? String(outline.videos[0]) : `MR${extra}`;
-      const label = mod.part === 1 ? `Bài ${outline.videos[0]}` : `Mở rộng ${extra}`;
+      if (mod.part === 3) net += 1;
+      const code = mod.part === 1 ? String(outline.videos[0]) : mod.part === 2 ? `MR${extra}` : `NW${net}`;
+      const label = mod.part === 1 ? `Bài ${outline.videos[0]}` : mod.part === 2 ? `Mở rộng ${extra}` : `Networking ${net}`;
       const file = readLessonFile(outline.slug);
       return {
         ...outline,
@@ -133,7 +135,7 @@ export function getLesson(slug: string): Lesson | null {
   return { ...entry, front: file.front, body, headings: extractHeadings(body), links: inline };
 }
 
-/** Thứ tự các bài trong lộ trình, kèm nhãn hiển thị ("Bài 24", "Mở rộng 16"). */
+/** Thứ tự các bài trong lộ trình, kèm nhãn hiển thị ("Bài 24", "Mở rộng 16", "Networking 3"). */
 export function lessonOrder() {
   return getEntries().map((entry) => ({ slug: entry.slug, label: entry.label }));
 }

@@ -4,6 +4,8 @@
  * Phần 1 (khoá chính) bám đúng playlist TITV "LPI1 - Tự học Linux cơ bản", từ video 5 đến video 34:
  * mỗi video một bài, cùng thứ tự, mã bài trùng số video.
  * Phần 2 (mở rộng) phủ phần còn lại của chuẩn LPIC-1 và phần lập trình Bash (video 44–55).
+ * Phần 3 (Networking cơ bản) học kiến thức mạng từ gốc: LAN, gói tin, mô hình tầng, địa chỉ IP, subnet,
+ * định tuyến, các giao thức. Mã bài NW1, NW2…
  *
  * Nội dung bài nằm ở content/lessons/<slug>.md. Bài chưa có file thì lộ trình ghi "đang viết".
  */
@@ -21,14 +23,15 @@ export type ModuleOutline = {
   slug: string;
   title: string;
   description: string;
-  /** 1: khoá chính theo video TITV 5–34. 2: mở rộng. */
-  part: 1 | 2;
+  /** 1: khoá chính theo video TITV 5–34. 2: mở rộng. 3: Networking cơ bản. */
+  part: 1 | 2 | 3;
   lessons: LessonOutline[];
 };
 
 export const PARTS = {
   1: { title: "Phần 1. Khoá chính", description: "Bám theo video TITV bài 5 đến bài 34: mỗi video một bài, đúng thứ tự, mã bài trùng số video." },
   2: { title: "Phần 2. Mở rộng", description: "Học sau khi xong phần 1: cài phần mềm, ổ đĩa, lập trình Bash, dịch vụ, mạng và bảo mật theo chuẩn LPIC-1." },
+  3: { title: "Phần 3. Networking cơ bản", description: "Kiến thức mạng từ gốc cho người mới: mạng là gì, gói tin, mô hình OSI và TCP/IP, địa chỉ IP, subnet, gateway, port, TCP và UDP, ARP, DHCP, DNS, NAT, HTTPS. Mỗi khái niệm có ví dụ, bảng tách từng thành phần và kết quả chạy thật." },
 } as const;
 
 export const OBJECTIVES: Record<string, string> = {
@@ -239,6 +242,43 @@ export const CURRICULUM: ModuleOutline[] = [
     part: 2,
     lessons: [
       { slug: "du-an-may-chu-web", title: "Dự án: dựng máy chủ web từ đầu", objectives: ["110.2", "101.3", "107.2"], videos: [] },
+    ],
+  },
+  {
+    slug: "mang-may-tinh",
+    title: "Nền tảng mạng máy tính",
+    description: "Mạng là gì, LAN, WAN và Internet; dữ liệu được chia thành gói tin thế nào; mô hình client – server; card mạng, địa chỉ MAC, switch, router và tường lửa.",
+    part: 3,
+    lessons: [
+      { slug: "lan-wan-internet", title: "Mạng máy tính: LAN, WAN, Internet và đường đi của một yêu cầu", objectives: ["109.1"], videos: [] },
+      { slug: "goi-tin", title: "Gói tin: dữ liệu được chia nhỏ và đóng gói thế nào", objectives: ["109.1"], videos: [] },
+      { slug: "client-server", title: "Mô hình client – server: yêu cầu và trả lời", objectives: ["109.1"], videos: [] },
+      { slug: "thiet-bi-mang", title: "Card mạng, địa chỉ MAC, switch, router và tường lửa", objectives: ["109.1", "109.2"], videos: [] },
+    ],
+  },
+  {
+    slug: "mo-hinh-va-dia-chi-ip",
+    title: "Mô hình mạng và địa chỉ IP",
+    description: "Hai mô hình OSI và TCP/IP, địa chỉ IP, subnet mask và CIDR, cách chia subnet từng bước, default gateway và bảng định tuyến.",
+    part: 3,
+    lessons: [
+      { slug: "mo-hinh-osi-tcp-ip", title: "Mô hình OSI 7 tầng và TCP/IP 4 tầng: vì sao có hai mô hình", objectives: ["109.1"], videos: [] },
+      { slug: "dia-chi-ip", title: "Địa chỉ IP: IPv4, số nhị phân, IP riêng và IP công cộng", objectives: ["109.1"], videos: [] },
+      { slug: "subnet-mask-cidr", title: "Subnet mask và CIDR: phần mạng, phần máy, địa chỉ mạng và broadcast", objectives: ["109.1"], videos: [] },
+      { slug: "chia-subnet", title: "Chia subnet từng bước", objectives: ["109.1"], videos: [] },
+      { slug: "default-gateway", title: "Default gateway và bảng định tuyến", objectives: ["109.1", "109.2"], videos: [] },
+    ],
+  },
+  {
+    slug: "giao-thuc-mang",
+    title: "Các giao thức mạng",
+    description: "Port, TCP và UDP; ARP tìm địa chỉ MAC; DHCP cấp địa chỉ IP; DNS đổi tên thành IP; NAT cho nhiều máy dùng chung một IP; HTTP, HTTPS, chứng chỉ và SSH.",
+    part: 3,
+    lessons: [
+      { slug: "port-tcp-udp", title: "Port, TCP và UDP: bắt tay ba bước, lệnh ss", objectives: ["109.1", "109.3"], videos: [] },
+      { slug: "arp-dhcp", title: "ARP và DHCP: tìm địa chỉ MAC, xin địa chỉ IP", objectives: ["109.1"], videos: [] },
+      { slug: "dns-nat", title: "DNS và NAT: đổi tên thành IP, nhiều máy dùng chung một IP", objectives: ["109.1", "109.4"], videos: [] },
+      { slug: "http-https-ssh", title: "HTTP, HTTPS, chứng chỉ và SSH", objectives: ["109.1", "110.3"], videos: [] },
     ],
   },
 ];

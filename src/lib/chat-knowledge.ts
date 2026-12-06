@@ -58,6 +58,10 @@ function reviewDocs(): ChatDoc[] {
   if (existsSync(onTap)) {
     docs.push(...splitSections(readFileSync(onTap, "utf8"), { url: "/on-tap", label: "Ôn tập", title: "Ôn tập, câu hỏi trong note" }));
   }
+  const network = path.join(CONTENT, "on-tap-network.md");
+  if (existsSync(network)) {
+    docs.push(...splitSections(readFileSync(network, "utf8"), { url: "/on-tap/network", label: "Ôn tập Network", title: "Ôn tập, câu hỏi về mạng" }));
+  }
   return docs;
 }
 
